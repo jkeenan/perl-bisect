@@ -2,7 +2,6 @@
 use strict;
 use 5.14.0;
 
-use Getopt::Long qw(:config bundling no_auto_abbrev);
 use Config;
 use File::Temp qw(tempdir);
 use File::Spec;
@@ -27,6 +26,7 @@ use Perl5::Bisect::Auxiliary qw(
     run_report_and_exit
     pre_getopts_processing
     prepare_one_build
+    getoptions_and_set_argv
 );
 use Perl5::Bisect::Patching qw(
     force_manifest
@@ -41,130 +41,26 @@ use Perl5::Bisect::Patching qw(
     patch_C
 );
 
+
 my $data = pre_getopts_processing;
-my @targets             = @{$data->{targets}};
-my %options             = %{$data->{options}};
-my $run_with_our_perl   = $data->{run_with_our_perl};
-my %defines             = %{$data->{defines}};
-my @paths               = @{$data->{paths}};
 
-my $rv = GetOptions(
-    \%options,
-    'target=s', 'make=s', 'jobs|j=i', 'crash', 'expect-pass=i',
-    'expect-fail' => sub { $options{'expect-pass'} = 0; },
-    'clean!', 'one-liner|e=s@', 'c', 'l', 'w', 'match=s',
-    'no-match=s' => sub {
-        $options{match} = $_[1];
-        $options{'expect-pass'} = 0;
-    },
-    'force-manifest', 'force-regen', 'setpgrp!', 'timeout=i',
-    'test-build', 'validate',
-    'all-fixups', 'early-fixup=s@', 'late-fixup=s@', 'valgrind',
-    'check-args', 'check-shebang!', 'usage|help|?', 'gold=s',
-    'module=s', 'with-module=s', 'cpan-config-dir=s',
-    'test-module=s', 'no-module-tests',
-    'A=s@',
-    'D=s@' => sub {
-        my (undef, $val) = @_;
-        if ($val =~ /\A([^=]+)=(.*)/s) {
-            $defines{$1} = length $2 ? $2 : "\0";
-        }
-        else {
-            $defines{$val} = '';
-        }
-    },
-    'U=s@' => sub {
-        $defines{$_[1]} = undef;
-    },
-);
-exit 255 unless $rv;
+my (@targets, %options, $run_with_our_perl, %defines, @paths);
+@targets             = @{$data->{targets}};
+%options             = %{$data->{options}};
+$run_with_our_perl   = $data->{run_with_our_perl};
+%defines             = %{$data->{defines}};
+@paths               = @{$data->{paths}};
 
-my ($target, $match) = @options{qw(target match)};
+$data = getoptions_and_set_argv(\%options, \%defines);
 
-# El Capitan (OS X 10.11) (and later) strip DYLD_LIBRARY_PATH
-# from the environment of /bin/sh
-# https://developer.apple.com/library/archive/documentation/Security/Conceptual/System_Integrity_Protection_Guide/RuntimeProtections/RuntimeProtections.html
-#
-# (They *could* have chosen instead to ignore it and pass it through. It would
-# have the same direct effect, but maybe needing more coding. I suspect the
-# choice to strip it was deliberate, as it will also eliminate a bunch more
-# attack vectors, because it prevents you sneaking an override "into" something
-# else you convince the user to run.)
+@ARGV = @{$data->{argv}};
+%options = %{$data->{options}};
+%defines = %{$data->{defines}};
 
-my $aggressive_apple_security = "";
-if ($^O eq 'darwin') {
-    require Cwd;
-    my $cwd = quotemeta Cwd::getcwd();
-    $aggressive_apple_security = "DYLD_LIBRARY_PATH=$cwd ";
-}
-
-# If, having built a perl in a git checkout, we were to run:
-#
-#     $ sh -c "cd t && ./perl TEST base/*.t"
-#     t/base/cond ........ ok
-#     t/base/if .......... ok
-#     t/base/lex ......... ok
-#     t/base/num ......... ok
-#     t/base/pat ......... ok
-#     t/base/rs .......... ok
-#     t/base/term ........ ok
-#     t/base/translate ... ok
-#     t/base/while ....... ok
-#     All tests successful.
-#     Elapsed: 0 sec
-#     u=0.01  s=0.00  cu=0.00  cs=0.01  scripts=9  tests=502
-#
-# This is a simple test of whether perl, at a given commit, tag or release, has
-# been built or not.
-
-if ($options{validate} && !@ARGV) {
-    @ARGV = ('sh', '-c', "cd t && $aggressive_apple_security./perl TEST base/*.t");
-    say 'QQQ: @ARGV if \'validate\' requested: ', join(' ' => @ARGV);
-}
-
-if ($options{usage}) {
-    usage(
-        "Called --usage switch on command-line",
-        0
-    );
-}
-
-# This needs to be done before the next arguments check, as it's populating
-# @ARGV
-if (defined $target && $target =~ /\.t\z/) {
-    # t/TEST doesn't have a reliable way to run the test script under valgrind
-    # The $ENV{VALGRIND} code was only added after v5.8.0, and is more
-    # geared to logging than to exiting on failure if errors are found.
-    # I guess one could fudge things by replacing the symlink t/perl with a
-    # wrapper script which invokes valgrind, but leave doing that until
-    # someone needs it. (If that's you, then patches welcome.)
-    foreach (qw(valgrind match validate test-build one-liner)) {
-        die_255("$0: Test-case targets can't be run with --$_")
-            if $options{$_};
-    }
-    die_255("$0: Test-case targets can't be combined with an explicit test")
-        if @ARGV;
-
-    # Needing this unless is a smell suggesting that this implementation of
-    # test-case targets is not really in the right place.
-    unless ($options{'check-args'}) {
-        # The top level sanity tests refuse to start or end a test run at a
-        # revision which skips, hence this test ensures reasonable sanity at
-        # automatically picking a suitable start point for both normal operation
-        # and --expect-fail
-        skip("Test case $target is not a readable file")
-            unless -f $target && -r _;
-    }
-
-    # t/TEST runs from and takes pathnames relative to t/, so need to strip
-    # out a leading t, or add ../ otherwise
-    unless ($target =~ s!\At/!!) {
-        $target = "../$target";
-    }
-    # AFAICT this is the last place in the runner where we assign to @ARGV
-    @ARGV = ('sh', '-c', "cd t && $aggressive_apple_security./perl TEST " . quotemeta $target);
-    $target = 'test_prep';
-}
+my ($target, $match, $aggressive_apple_security);
+$target = $data->{target};
+$match = $data->{match};
+$aggressive_apple_security = $data->{aggressive_apple_security};
 
 unless (@ARGV || $match || $options{'test-build'}
         || defined $options{'one-liner'} || defined $options{module}
