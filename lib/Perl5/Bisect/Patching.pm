@@ -1,5 +1,5 @@
 package Perl5::Bisect::Patching;
-use strict;
+use 5.14.0;
 use warnings;
 use Data::Dump qw(dd pp);
 use Perl5::Bisect::Auxiliary qw(

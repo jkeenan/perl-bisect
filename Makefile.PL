@@ -10,6 +10,7 @@ my %WriteMakefileArgs = (
     VERSION_FROM        => 'lib/Perl5/Bisect.pm',
     ABSTRACT_FROM       => 'lib/Perl5/Bisect.pm',
     AUTHOR              => 'James E Keenan (jkeenan@pobox.com)',
+    MIN_PERL_VERSION    => '5.14.0',
     INSTALLDIRS         => ($] < 5.011 ? 'perl' : 'site'),
     PREREQ_PM           => {
         'Test::Simple'  => 0.44,

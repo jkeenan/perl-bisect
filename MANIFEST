@@ -5,6 +5,7 @@ ex/goals.pod
 lib/Perl5/Bisect.pm
 lib/Perl5/Bisect/Auxiliary.pm
 lib/Perl5/Bisect/Patching.pm
+lib/Perl5/Bisect/Runner.pm
 lib/Perl5/Bisect/Subs.pm
 LICENSE
 Makefile.PL
