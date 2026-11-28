@@ -13,6 +13,7 @@ use lib ("$ENV{HOME}/gitwork/noncore/perl-bisect/lib");
 use Perl5::Bisect::Runner qw(
     pre_getopts_processing
     getoptions_and_set_argv
+    check_options
     prepare_one_build
 );
 use Perl5::Bisect::Auxiliary qw(
@@ -47,6 +48,7 @@ use Perl5::Bisect::Patching qw(
 my $data = pre_getopts_processing;
 
 my (@targets, %options, $run_with_our_perl, %defines, @paths);
+
 @targets             = @{$data->{targets}};
 %options             = %{$data->{options}};
 $run_with_our_perl   = $data->{run_with_our_perl};
@@ -60,50 +62,17 @@ $data = getoptions_and_set_argv(\%options, \%defines);
 %defines = %{$data->{defines}};
 
 my ($target, $match, $aggressive_apple_security);
+
 $target = $data->{target};
 $match = $data->{match};
 $aggressive_apple_security = $data->{aggressive_apple_security};
 
-unless (@ARGV || $match || $options{'test-build'}
-        || defined $options{'one-liner'} || defined $options{module}
-        || defined $options{'test-module'}
-) {
-    usage(
-        "none of no \@ARGV, test-build, defined one-line, module, etc.",
-        255,
-    );
-}
-
-if (!$options{'one-liner'} && ($options{l} || $options{w})) {
-   usage(
-       "Supplied --l or --w without -e clause or --one-liner",
-       255,
-   );
-}
-
-if ($options{'no-module-tests'} && $options{module}) {
-    usage(
-        "--module and --no-module-tests are mutually exclusive.",
-        255,
-    );
-}
-
-if ($options{'no-module-tests'} && $options{'test-module'}) {
-    usage(
-        "--test-module and --no-module-tests are mutually exclusive.",
-        255,
-    );
-}
-
-if ($options{module} && $options{'test-module'}) {
-    usage(
-        "--module and --test-module are mutually exclusive.",
-        255,
-    );
-}
-
-check_shebang($ARGV[0], $run_with_our_perl)
-    if $options{'check-shebang'} && @ARGV && !$options{match};
+my $return_value = check_options({
+    argv        => [ @ARGV ],
+    match       => $match,
+    options     => \%options,
+    run_with_our_perl   => $run_with_our_perl,
+});
 
 exit 0 if $options{'check-args'};
 

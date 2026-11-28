@@ -12,9 +12,9 @@ require Exporter;
 @EXPORT_OK = ( qw|
     pre_getopts_processing
     getoptions_and_set_argv
+    check_options
     prepare_one_build
 |);
-#use lib ("$ENV{HOME}/gitwork/noncore/perl-bisect/lib");
 use Perl5::Bisect::Auxiliary qw(
     die_255
     usage
@@ -260,6 +260,98 @@ sub getoptions_and_set_argv {
         match                       => $match,
         aggressive_apple_security   => $aggressive_apple_security,
     };
+}
+
+=pod
+
+Needs: @ARGV, $match, \%options, $run_with_our_perl,
+
+
+=cut
+
+=head2 C<check_options()>
+
+=over 4
+
+=item * Purpose
+
+Further verification of options passed to the runner.
+
+=item * Arguments
+
+    my $return_value = check_options({
+        argv        => [ @ARGV ],
+        match       => $match,
+        options     => \%options,
+        run_with_our_perl   => $run_with_our_perl,
+    });
+
+Reference to a hash with 4 elements:
+
+        argv                array reference
+        match               scalar
+        options             hash reference
+        run_with_our_perl   compiled regular expression
+
+=item * Return Value
+
+Exits with an exit value of C<255> if a problem is found, usually printing a
+usage statement as well.
+
+Returns true value if all goes well.
+
+=item * Comment
+
+=back
+
+=cut
+
+sub check_options {
+    my $data = shift;
+
+    unless (@{$data->{argv}} || $data->{match} || $data->{options}->{'test-build'}
+            || defined $data->{options}->{'one-liner'} || defined $data->{options}->{module}
+            || defined $data->{options}->{'test-module'}
+    ) {
+        usage(
+            "none of no \@ARGV, test-build, defined one-line, module, etc.",
+            255,
+        );
+    }
+
+    if (!$data->{options}->{'one-liner'} && ($data->{options}->{l} || $data->{options}->{w})) {
+       usage(
+           "Supplied --l or --w without -e clause or --one-liner",
+           255,
+       );
+    }
+
+    if ($data->{options}->{'no-module-tests'} && $data->{options}->{module}) {
+        usage(
+            "--module and --no-module-tests are mutually exclusive.",
+            255,
+        );
+    }
+
+    if ($data->{options}->{'no-module-tests'} && $data->{options}->{'test-module'}) {
+        usage(
+            "--test-module and --no-module-tests are mutually exclusive.",
+            255,
+        );
+    }
+
+    if ($data->{options}->{module} && $data->{options}->{'test-module'}) {
+        usage(
+            "--module and --test-module are mutually exclusive.",
+            255,
+        );
+    }
+
+    if ($data->{options}->{'check-shebang'} && @{$data->{argv}} && !$data->{options}->{match}) {
+        check_shebang(${$data->{argv}}[0], $data->{run_with_our_perl});
+    }
+
+    return 1;
 }
 
 =head2 C<prepare_one_build()>

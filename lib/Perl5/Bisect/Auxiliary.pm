@@ -515,6 +515,58 @@ sub skip {
     exit 125;
 }
 
+=head2 C<check_shebang()>
+
+=over 4
+
+=item * Purpose
+
+Identify appropriate shebang lines.
+
+C<#!./miniperl> and C<#!./perl> are acceptable.
+
+We don't accept C<#!miniperl> and C<#!perl> as their intent is ambiguous.
+
+=item * Arguments
+
+    check_shebang($ARGV[0], $run_with_our_perl)
+        if $options{'check-shebang'} && @ARGV && !$options{match};
+
+List of two arguments:
+
+=over 4
+
+=item * The current first element in C<@ARGV>.
+
+=item *
+
+The compiled regular expression returned as one element in the hashref
+returned by C<Perl5::Bisect::Runner::pre_getopts_processing()>.
+
+=back
+
+=item * Return Value
+
+Returns an undefined value if (i) the first argument does not exist; (ii) if
+the first line of the file in the first argument matches our compiled regular
+expression.  NEEDS FURTHER ANALYSIS.
+
+C<die>s with an exit value of C<255> if the file in the first argument is not
+executable or if there are other problems with the shebang line.
+
+Hence, in this case, returning an undefined value is "success."
+
+=item * Comment
+
+This function is only run when (i) we (or the bisector) are providing
+C<--check-shebang> in options processing; (ii) there are currently unprocessed
+items in C<@ARGV> on the command-line; and (iii) we have I<not> requested
+C<--match> option.
+
+=back
+
+=cut
+
 sub check_shebang {
     my ($file, $run_with_our_perl) = @_;
     return unless -e $file;
