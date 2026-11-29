@@ -19,15 +19,7 @@ my %WriteMakefileArgs = (
         'Path::Tiny'    => 0,
         'Tie::File'     => 0,
     },
-    test => {TESTS => 't/*.t t/synopsis/*.t t/switches/*.t t/functional/*.t t/examples/*.t'},
-
-#t
-#t/lib
-#t/synopsis
-#t/pending
-#t/switches
-#t/functional
-#t/examples
+    test => {TESTS => 't/*.t t/synopsis/*.t t/switches/*.t t/examples/*.t t/functional/*.t'},
 
     ( eval { ExtUtils::MakeMaker->VERSION(6.46) } ? () : ( META_MERGE => {
         'meta-spec' => { version => 2 },
