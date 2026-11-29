@@ -1,4 +1,4 @@
-# t/009-dot-equal-operator.t
+# t/synopsis/colon-equal-operator.t
 use 5.14.0;
 use warnings;
 
