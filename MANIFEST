@@ -17,7 +17,7 @@ src/bisect-runner.pl
 src/bisect.pl
 t/001-load.t
 t/002-new.t
-t/003-exit.t
+t/003-usage.t
 t/004-patching.t
 t/005-validate.t
 t/006-module-bbc.t
