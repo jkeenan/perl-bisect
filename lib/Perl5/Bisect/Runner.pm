@@ -16,6 +16,7 @@ require Exporter;
     prepare_one_build
 |);
 use Perl5::Bisect::Auxiliary qw(
+    check_shebang
     die_255
     usage
 );

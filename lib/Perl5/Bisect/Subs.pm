@@ -41,7 +41,10 @@ List of two arguments:
 
 =over 4
 
-=item * Scalar holding either C<blead> or the name of a tag of a stable (C<.0>) Perl release.
+=item *
+
+Scalar holding either C<blead> or the name of a tag of a stable (C<.0>) Perl
+release.
 
 =item * Reference to a hash with these elements:
 
@@ -85,26 +88,26 @@ F<git> operation.
 =cut
 
 sub validate {
-    my $commit = shift;
+    my $release_tag = shift;
 
     my $args = shift;
-    if (defined $args->{start} && `git rev-list -n1 $commit ^$args->{start}^` eq "") {
-        print "Skipping $commit, as it is earlier than $args->{start}\n";
+    if (defined $args->{start} && `git rev-list -n1 $release_tag ^$args->{start}^` eq "") {
+        print "Skipping $release_tag, as it is earlier than $args->{start}\n";
         return;
     }
-    if (defined $args->{end} && `git rev-list -n1 $args->{end} ^$commit^` eq "") {
-        print "Skipping $commit, as it is more recent than $args->{end}\n";
+    if (defined $args->{end} && `git rev-list -n1 $args->{end} ^$release_tag^` eq "") {
+        print "Skipping $release_tag, as it is more recent than $args->{end}\n";
         return;
     }
-    print "Testing $commit...\n";
-    system "git checkout -q $commit </dev/null" and die;
+    print "Testing $release_tag...\n";
+    system "git checkout -q $release_tag </dev/null" and die;
     say 'RUNNER INVOCATION #3' if $args->{verbose};
     my $ret = system $^X, $args->{brunner}, '--no-clean', @{$args->{argv}};
-    die "Runner returned $ret, not 0 for revision $commit" if $ret;
+    die "Runner returned $ret, not 0 for revision $release_tag" if $ret;
 
     system 'git clean -dxf </dev/null' and die;
     system 'git reset --hard HEAD </dev/null' and die;
-    return $commit;
+    return $release_tag;
 }
 
 1;

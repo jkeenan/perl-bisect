@@ -10,44 +10,29 @@ use Cwd;
 use File::Spec;
 use Capture::Tiny qw(:all);
 use Data::Dump qw(dd pp);
+use lib ("./t/lib");
+use Testing qw(
+    prepare_for_bisection
+    cleanup_after_bisection
+);
 
-my $startdir = cwd();
+my ($startdir, $checkout_dir, $bisector, $brunner) = prepare_for_bisection();
+
+END { cleanup_after_bisection($startdir, $checkout_dir); }
+
 
 ok(-d 'lib', "Able to locate the 'lib' directory");
 ok(-d 'bin', "Able to locate the 'bin' directory");
-my $bisector = File::Spec->catfile($startdir, 'bin', 'bisect.pl');
-my $brunner  = File::Spec->catfile($startdir, 'bin', 'bisect-runner.pl');
 ok(-f $bisector, "Able to locate $bisector");
 ok(-e $bisector, "$bisector is executable");
 ok(-f $brunner, "Able to locate $brunner");
 ok(-e $brunner, "$brunner is executable");
 
-my $checkout_dir = $ENV{SECONDARY_CHECKOUT_DIR};
-ok(-d $checkout_dir, "Able to locate $checkout_dir");
-die "Unable to locate checkout of Perl 5" unless (
-    -d $checkout_dir &&
-    -d "$checkout_dir/.git"
-);
-chdir $checkout_dir or die "Unable to change to $checkout_dir: $!";
-system(qq|git clean -dfxq|)
-    and die "Unable to do git-clean on $checkout_dir:$!";
-
-END {
-    chdir $checkout_dir or die "Unable to change to $checkout_dir: $!";
-    system(qq|git clean -dfxq|)
-        and die "Unable to do git-clean on $checkout_dir:$!";
-    system(qq|git checkout -q blead|)
-        and die "Unable to do git-checkout in $checkout_dir:$!";
-    chdir $startdir or die "Unable to return to $startdir";
-}
-
 {
-    my $commit  = 'v5.42.0';
+    my $commit  = 'v5.42.0';    # Jul 02 2025
     local @ARGV = (
         "--gold",
-        "v5.44.0",
-        "--jobs",
-        17,
+        "v5.44.0",              # Jul 13 2026
         "--validate",
         "-le",
         "print \"Hello from \$]\"",
@@ -76,19 +61,19 @@ END {
 
 }
 
+cleanup_after_bisection($startdir, $checkout_dir);
+
 {
-    my $commit  = 'v5.44.0';
+    my $commit  = 'v5.44.0';    # Jul 13 2026
     local @ARGV = (
         "--gold",
-        "v5.44.0",
-        "--jobs",
-        17,
+        "v5.44.0",              # Jul 13 2026
         "--validate",
         "-le",
         "print \"Hello from \$]\"",
     );
     my $start   = undef;
-    my $end   = "0ac24e81b144856829886668dee04f0368e9f6bb"; # one before v5.44.0
+    my $end   = "0ac24e81b144856829886668dee04f0368e9f6bb"; # v5.44.0^
     my $verbose = 1;
 
     my $args = {
@@ -110,39 +95,29 @@ END {
     ok(! defined $rv, "validate() returned undefined value");
 }
 
+cleanup_after_bisection($startdir, $checkout_dir);
+
 SKIP: {
     skip "Lengthy: configures and builds perl", 1
         unless $ENV{RUN_LONG_RUNNING_TESTS};
     note("Test requires configure/build perl; this will take some time ...");
 
-    my $commit  = 'v5.44.0';
-    local @ARGV = (
-        "--gold",
-        "v5.44.0",
-        "--jobs",
-        17,
+    my @switches = (
+        "--target"    => 'miniperl',
         "--validate",
-        "-le",
+        "--start"    => 'v5.42.0',
+        "--end"      => 'blead',
+        '-le',
         "print \"Hello from \$]\"",
     );
-    my $start   = 'v5.42.0';
-    my $end     = 'blead';
-    my $verbose = 1;
-
-    my $args = {
-        start   => $start,
-        end     => $end,
-        verbose => $verbose,
-        brunner => $brunner,
-        argv    => [@ARGV],
-    };
     my $rv;
     my ($stdout, $stderr, $exit) = capture {
-        $rv = validate($commit, $args);
+        $rv = system($^X, $bisector, @switches);
     };
-    is($rv, $commit, "validate() returned original commit '$commit'");
+    is($rv, 0, "system call returned 0, as expected");
+    like($stdout, qr/Successfully validated blead.*?v5.42.0/m,
+        "Got notice of successful validation");
 }
 
-chdir $startdir or die "Unable to return to $startdir";
-
 done_testing();
+
