@@ -17,7 +17,7 @@ src/bisect-runner.pl
 src/bisect.pl
 t/001-load.t
 t/002-new.t
-t/004-patching.t
+t/004-force-manifest.t
 t/lib/Testing.pm
 t/pending/010-file-outside-checkout.t
 t/pending/011-crash-script.t
