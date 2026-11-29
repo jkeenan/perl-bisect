@@ -27,4 +27,5 @@ t/switches/usage.t
 t/switches/validate.t
 t/synopsis/colon-equal-operator.t
 t/synopsis/expect-tail.t
+t/synopsis/target-t-file.t
 Todo
