@@ -1,3 +1,4 @@
+# t/004-force-manifest.t
 use 5.14.0;
 use warnings;
 use Perl5::Bisect::Patching qw(
