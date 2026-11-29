@@ -1,4 +1,4 @@
-# t/006-module-bbc.t
+# t/switches/module-bbc.t
 use 5.14.0;
 use warnings;
 

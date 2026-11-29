@@ -18,7 +18,6 @@ src/bisect.pl
 t/001-load.t
 t/002-new.t
 t/004-patching.t
-t/005-validate.t
 t/007-one-liner.t
 t/008-expect-fail.t
 t/lib/Testing.pm
@@ -26,5 +25,6 @@ t/pending/010-file-outside-checkout.t
 t/pending/011-crash-script.t
 t/switches/module-bbc.t
 t/switches/usage.t
+t/switches/validate.t
 t/synopsis/colon-equal-operator.t
 Todo
