@@ -1,4 +1,4 @@
-# t/007-one-liner.t
+# t/switches/one-liner.t
 use 5.14.0;
 use warnings;
 
