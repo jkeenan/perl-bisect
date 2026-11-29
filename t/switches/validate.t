@@ -1,6 +1,6 @@
+# t/switches/validate.t
 use 5.14.0;
 use warnings;
-# t/005-validate.t
 
 use Perl5::Bisect::Subs qw(
     validate
