@@ -66,6 +66,7 @@ directly with elements within the object.
 
 sub new {
     my $class = shift;
+    my @original_argv = @ARGV;
 
     # We start by making sure we have a checkout of a (Perl 5) git repository in
     # an envvar SECONDARY_CHECKOUT_DIR.  We make sure that we can move to the
@@ -160,6 +161,7 @@ sub new {
     }
 
     my %data = (
+        original_argv       => [ @original_argv ],
         argv                => [ @ARGV ],
         bad                 => $bad,
         bisector            => $bisector,
@@ -176,6 +178,16 @@ sub new {
     );
     my $self = bless \%data, $class;
     return $self;
+}
+
+sub get_original_argv {
+    my $self = shift;
+    return $self->{original_argv};
+}
+
+sub get_current_argv {
+    my $self = shift;
+    return [ @ARGV ];
 }
 
 1;
