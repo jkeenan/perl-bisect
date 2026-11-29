@@ -1,4 +1,4 @@
-# t/008-expect-fail.t
+# t/synopsis/expect-fail.t
 use 5.14.0;
 use warnings;
 
