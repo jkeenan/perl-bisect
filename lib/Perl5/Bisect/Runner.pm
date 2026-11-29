@@ -10,7 +10,7 @@ $VERSION = "0.01";
 require Exporter;
 @ISA         = qw(Exporter);
 @EXPORT_OK = ( qw|
-    pre_getopts_processing
+    set_runner_defaults
     getoptions_and_set_argv
     check_options
     prepare_one_build
@@ -26,7 +26,7 @@ Perl5::Bisect::Runner - top level subroutines for bin/bisect-runner.pl
 
 =head1 SUBROUTINES
 
-=head2 C<pre_getopts_processing()>
+=head2 C<set_runner_defaults()>
 
 =over 4
 
@@ -37,7 +37,7 @@ arguments passed from the bisector to the runner's command-line.
 
 =item * Arguments
 
-    my $data = pre_getopts_processing;
+    my $data = set_runner_defaults;
 
 None.
 
@@ -57,7 +57,7 @@ Reference to a hash with these 4 elements:
 
 =cut
 
-sub pre_getopts_processing {
+sub set_runner_defaults {
     my @targets =
         qw(none config.sh config.h miniperl lib/Config.pm Fcntl perl test_prep);
 
@@ -120,11 +120,35 @@ sub pre_getopts_processing {
 
 =item * Purpose
 
+Process the switches and arguments on the command-line (C<@ARGV>) each time
+the bisector invokes the runner.  Does some initial validation of that data
+and may re-write C<@ARGV>.
+
 =item * Arguments
+
+    $data = getoptions_and_set_argv(\%options, \%defines);
+
+List of two hash references holding the current state of options and current
+state of defines.  Both are values found in the hash ref returned by
+C<set_runner_defaults()>.
 
 =item * Return Value
 
+Hash reference with the following elements:
+
+        argv                        array reference
+        defines                     hash reference
+        options                     hash reference
+        target                      string
+        match                       => $match,
+        aggressive_apple_security   string
+
 =item * Comment
+
+The runner's processing of the current state of the command-line is (under the
+current structure) entirely distinct from that of the bisector.  Moreover, the
+results of that processing are different each time the bisector invokes the
+runner.
 
 =back
 
@@ -134,7 +158,6 @@ sub getoptions_and_set_argv {
     my ($options, $defines) = @_;
 
     my $rv = GetOptions(
-        #\%options,
         $options,
         'target=s', 'make=s', 'jobs|j=i', 'crash', 'expect-pass=i',
         'expect-fail' => sub { $options->{'expect-pass'} = 0; },

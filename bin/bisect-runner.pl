@@ -11,7 +11,7 @@ use File::Spec;
 # does not extend to this program; hence the need for 'use lib' here.
 use lib ("$ENV{HOME}/gitwork/noncore/perl-bisect/lib");
 use Perl5::Bisect::Runner qw(
-    pre_getopts_processing
+    set_runner_defaults
     getoptions_and_set_argv
     check_options
     prepare_one_build
@@ -45,7 +45,7 @@ use Perl5::Bisect::Patching qw(
 );
 
 
-my $data = pre_getopts_processing;
+my $data = set_runner_defaults;
 
 my (@targets, %options, $run_with_our_perl, %defines, @paths);
 
