@@ -34,7 +34,7 @@ We can bisect this as is. The result points to perl-5.005_02-2538-gaaacdc8b9b.
 
 
 SKIP: {
-    skip "Lengthy: configures and builds perl", 1
+    skip "Lengthy: configures and builds perl", 2
         unless $ENV{RUN_LONG_RUNNING_TESTS};
     note("Test requires configure/build perl; this will take some time ...");
 

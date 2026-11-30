@@ -40,7 +40,7 @@ In core:
 
 
 SKIP: {
-    skip "Lengthy: configures and builds perl", 1
+    skip "Lengthy: configures and builds perl", 2
         unless $ENV{RUN_LONG_RUNNING_TESTS};
     note("Test requires configure/build perl; this will take some time ...");
 

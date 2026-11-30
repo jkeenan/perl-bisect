@@ -62,7 +62,7 @@ That points to v5.33.0-81-g8c3a0f6ca6:
 
 
 SKIP: {
-    skip "Lengthy: configures and builds perl", 1
+    skip "Lengthy: configures and builds perl", 2
         unless $ENV{RUN_LONG_RUNNING_TESTS};
     note("Test requires configure/build perl; this will take some time ...");
 
