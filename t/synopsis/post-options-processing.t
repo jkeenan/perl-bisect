@@ -7,7 +7,7 @@ use Carp;
 use Cwd;
 use File::Spec;
 use File::Temp qw(tempdir tempfile);
-use Testing qw( 
+use Testing qw(
     get_breaking_sha
     prepare_for_bisection
     cleanup_after_bisection
@@ -42,16 +42,15 @@ my $tdir = tempdir();
 #      skip "Lengthy run: configures and builds perl", 2
 #          unless $ENV{RUN_LONG_RUNNING_TESTS};
 #      note("Test requires configure/build perl; this will take some time ...");
-#  
+#
 #      my @switches = (
 #          '--start'       => '',
 #          '--end'         => '',
-#          '--expect-fail',
 #          '--verbose',
 #      );
 #
 #      my $expected = '';
-#  
+#
 #      my $cmd = join(' ' => $^X, $bisector, @switches);
 #      $cmd   .= " -- ";
 #      $cmd   .= "./perl -Ilib -I${tdir} -c $script";

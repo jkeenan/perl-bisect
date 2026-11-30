@@ -32,6 +32,8 @@ t/synopsis/colon-equal-operator.t
 t/synopsis/expect-fail.t
 t/synopsis/match-pattern-introduced.t
 t/synopsis/match-pattern-removed.t
+t/synopsis/post-options-processing-crash.t
+t/synopsis/post-options-processing.t
 t/synopsis/README
 t/synopsis/target-t-file.t
 Todo
