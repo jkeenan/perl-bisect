@@ -23,12 +23,12 @@ t/functional/post-options-processing-reversed-expectations.t
 t/functional/README
 t/lib/Testing.pm
 t/pending/011-crash-script.t
-t/pending/colon-equal-operator-reversed-expectations.t
 t/switches/module-bbc.t
 t/switches/one-liner.t
 t/switches/README
 t/switches/usage.t
 t/switches/validate.t
+t/synopsis/colon-equal-operator-reversed-expectations.t
 t/synopsis/colon-equal-operator.t
 t/synopsis/expect-fail.t
 t/synopsis/match-pattern-introduced.t
