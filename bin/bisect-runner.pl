@@ -130,13 +130,17 @@ else {
 system_or_die('git clean -dxf');
 
 say 'RRR: @ARGV before determination of target: ', join(' ' => @ARGV);
+say 'RRR1: ', (defined $target) ? "target is defined; it's <$target>" : "target is NOT defined";
+say 'RRR2: ', (defined $match)  ? "match is defined; it's <$match>" : "match is NOT defined";
 
 if (!defined $target) {
-    match_and_exit(undef, [@ARGV], $match) if $match;
+say 'RRR3a: We are here!';
+    match_and_exit(undef, [@ARGV], $match, \%options) if $match;
     $target = 'test_prep';
 }
 elsif ($target eq 'none') {
-    match_and_exit(undef, [@ARGV], $match) if $match;
+say 'RRR3b: We are here!';
+    match_and_exit(undef, [@ARGV], $match, \%options) if $match;
     run_report_and_exit(\%options, @ARGV);
 }
 
@@ -265,7 +269,7 @@ if (-f 'config.sh') {
 }
 
 if ($target =~ /config\.s?h/) {
-    match_and_exit(undef, [@ARGV], $match) if $match && -f $target;
+    match_and_exit(undef, [@ARGV], $match, \%options) if $match && -f $target;
     report_and_exit( {
         good => -f $target,
         pass => 'could build',
@@ -454,7 +458,7 @@ elsif (my $mod_opt = $options{module} || $options{'with-module'}
     }
 }
 
-match_and_exit($real_target, [@ARGV], $match) if $match;
+match_and_exit($real_target, [@ARGV], $match, \%options) if $match;
 
 if (defined $options{'one-liner'}) {
     my $exe = $target =~ /^(?:perl$|test)/ ? 'perl' : 'miniperl';

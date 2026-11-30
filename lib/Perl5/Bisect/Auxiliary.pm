@@ -201,7 +201,13 @@ sub run_with_options {
                     last;
                 }
             }
-            report_and_exit(0, 'No timeout', 'Timeout', "when running $name");
+            report_and_exit( {
+                good        => 0,
+                pass        => 'No timeout',
+                fail        => 'Timeout',
+                description => "when running $name",
+                options     => $options
+            } );
         };
         alarm $options->{timeout};
     }
@@ -606,7 +612,7 @@ sub checkout_file {
 }
 
 sub match_and_exit {
-    my ($target, $globs_ref, $match) = @_;
+    my ($target, $globs_ref, $match, $options) = @_;
     my $matches = 0;
     my $re = qr/$match/;
     my @files;
@@ -633,7 +639,8 @@ sub match_and_exit {
                 ++$matches;
                 if (/[^[:^cntrl:]\h\v]/) { # Matches non-spacing non-C1 controls
                     print "Binary file $file matches\n";
-                } else {
+                }
+                else {
                     $_ .= "\n" unless /\n\z/;
                     print "$file: $_";
                 }
@@ -641,9 +648,14 @@ sub match_and_exit {
         }
         close_or_die($fh);
     }
-    report_and_exit($matches,
-                    $matches == 1 ? '1 match for' : "$matches matches for",
-                    'no matches for', $match);
+    say 'RRR4: ', (defined $match)  ? "match is defined; it's <$match>" : "match is NOT defined";
+    report_and_exit( {
+        good        => $matches,
+        pass        => $matches == 1 ? '1 match for' : "$matches matches for",
+        fail        => 'no matches for',
+        description => $match,
+        options     => $options,
+    } );
 }
 
 # report_and_exit( {
@@ -653,6 +665,7 @@ sub match_and_exit {
 #   description => '',
 #   options => \%options,
 # } );
+
 
 sub report_and_exit {
     my $args = shift;
@@ -689,11 +702,11 @@ sub run_report_and_exit {
     $ret &= 0xff if $options->{crash};
     print "XXX: \$ret calculated within run_report_and_exit(): $ret\n";
     report_and_exit( {
-        good => !$ret,
-        pass => 'zero exit from',
-        fail => 'non-zero exit from',
+        good        => !$ret,
+        pass        => 'zero exit from',
+        fail        => 'non-zero exit from',
         description => "@_",
-        options => $options,
+        options     => $options,
     } );
 }
 
