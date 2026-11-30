@@ -1,5 +1,4 @@
-# t/010-file-outside-checkout.t
-# https://github.com/jkeenan/perl-bisect/issues/6
+# t/010-functional/post-options-processing-reversed-expectations.t
 use 5.14.0;
 use warnings;
 
