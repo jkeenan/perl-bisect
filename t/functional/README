@@ -1,0 +1,9 @@
+README for the t/functional directory
+
+This directory will hold files testing the overall functioning of the
+Perl5-Bisect library not already tested in the t/synopsis, t/switches or
+t/examples directories next door.
+
+The original documentation can be read in this distribution via 'perldoc
+src/bisect-runner.pl'.
+

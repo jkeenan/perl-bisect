@@ -1,0 +1,6 @@
+README for the t/synopsis directory
+
+This directory will hold files testing the exemplars found in the Perl core
+distribution's bisection SYNOPSIS as of perl-5.45.5.  That documentation can
+be read in this distribution via 'perldoc src/bisect-runner.pl'.
+

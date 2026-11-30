@@ -1,0 +1,10 @@
+README for the t/examples directory
+
+This directory will hold files testing the command-line switches (a) discussed in
+the Perl core distribution's documentation, sub-section EXAMPLES, as of
+perl-5.45.5; and (b) not already tested in the t/synopsis or t/switches
+directories next door.
+
+The original documentation can be read in this distribution via 'perldoc
+src/bisect-runner.pl'.
+
