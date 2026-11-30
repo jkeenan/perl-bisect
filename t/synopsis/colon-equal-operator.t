@@ -60,26 +60,28 @@ Pointed to:
 
 Ref: https://github.com/jkeenan/perl-bisect/issues/4
 
-export MYLIB=/home/jkeenan/gitwork/noncore/perl-bisect &&
-perl -I$MYLIB/lib bin/bisect.pl \
---target miniperl \
---start d42388159bbfea27efd2de1d76aa62e99f6c8240 \
---end   c2e0289ec9c3ceb8a52335bf8446b9abc61434bb \
---one-liner 'my $a := 2;'
+'miniperl' instead of implicit 'perl'; tighter scope of commits:
+
+    export MYLIB=/home/jkeenan/gitwork/noncore/perl-bisect &&
+    perl -I$MYLIB/lib bin/bisect.pl \
+    --target miniperl \
+    --start d42388159bbfea27efd2de1d76aa62e99f6c8240 \
+    --end   c2e0289ec9c3ceb8a52335bf8446b9abc61434bb \
+    --one-liner 'my $a := 2;'
 
 =cut
 
 
 SKIP: {
-    skip "Lengthy: configures and builds perl", 1
+    skip "Lengthy: configures and builds perl", 2
         unless $ENV{RUN_LONG_RUNNING_TESTS};
     note("Test requires configure/build perl; this will take some time ...");
 
     my @switches = (
         '--target'      => 'miniperl',
         '--one-liner'   => 'my $a := 2;',
-        '--start'       => 'd42388159bbfea27efd2de1d76aa62e99f6c8240 ',
-        '--end'         => 'c2e0289ec9c3ceb8a52335bf8446b9abc61434bb ',
+        '--start'       => 'd42388159bbfea27efd2de1d76aa62e99f6c8240',
+        '--end'         => 'c2e0289ec9c3ceb8a52335bf8446b9abc61434bb',
         '--verbose',
     );
     my $expected = '2dc78664124f51814246e5b3da10c8a9f5fe2726';
