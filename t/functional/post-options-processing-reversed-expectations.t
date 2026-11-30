@@ -1,4 +1,4 @@
-# t/010-functional/post-options-processing-reversed-expectations.t
+# t/functional/post-options-processing-reversed-expectations.t
 use 5.14.0;
 use warnings;
 
@@ -69,9 +69,7 @@ CommitDate: Wed Sep 24 11:35:42 2025 +0100
 
 =cut
 
-my $tdir = tempdir();
-#my $tdir = tempdir(CLEANUP => 1);
-#chdir $tdir or croak "Unable to change to $tdir";
+my $tdir = tempdir(CLEANUP => 1);
 
 SKIP: {
     skip "'module_true' requires perl-5.42", 4
@@ -117,7 +115,6 @@ SKIP: {
         my $cmd = join(' ' => $^X, $bisector, @switches);
         $cmd   .= " -- ";
         $cmd   .= "./perl -Ilib -I${tdir} -c $script";
-        #my $rv = system($^X, $bisector, @switches);
         my $rv = system($cmd);
         is($rv, 0, "system call returned 0, as expected");
         my $sha = get_breaking_sha($checkout_dir);
@@ -125,26 +122,6 @@ SKIP: {
             or diag("Instead, got <$sha>");
     }
 }
-
-=pod
-
-VVV: @ARGV in fall-through case: ./perl -Ilib -e ./perl -Ilib -I$tdir $script
-syntax error at -e line 1, near "."
-Execution of -e aborted due to compilation errors.
-HEAD is now at 1b96d25e5a Add new release to perlhist
-good - non-zero exit from ./perl -Ilib -e ./perl -Ilib -I$tdir $script
-Runner returned 0 for end revision at bin/bisect.pl line 367.
-That took 76 seconds.
-not ok 3 - system call returned 0, as expected
-
-#   Failed test 'system call returned 0, as expected'
-#   at t/010-file-outside-checkout.t line 77.
-#          got: '65280'
-#     expected: '0'
-Unable to locate BISECT_RUN in checkout directory: No such file or directory at t/lib/Testing.pm line 26.
-# Tests were run but no plan was declared and done_testing() was not seen.
-
-=cut
 
 done_testing();
 
