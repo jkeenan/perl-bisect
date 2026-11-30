@@ -21,6 +21,7 @@ t/004-force-manifest.t
 t/lib/Testing.pm
 t/pending/010-file-outside-checkout.t
 t/pending/011-crash-script.t
+t/pending/match-pattern-removed.t
 t/switches/module-bbc.t
 t/switches/one-liner.t
 t/switches/usage.t
