@@ -29,7 +29,7 @@ t/switches/README
 t/switches/usage.t
 t/switches/validate.t
 t/synopsis/colon-equal-operator.t
-t/synopsis/expect-tail.t
+t/synopsis/expect-fail.t
 t/synopsis/match-pattern-introduced.t
 t/synopsis/match-pattern-removed.t
 t/synopsis/README

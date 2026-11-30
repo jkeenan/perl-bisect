@@ -23,7 +23,11 @@ In the Porting/bisect-runner.pl SYNOPSIS as of perl-5.45.5, we have:
      # When did this test start failing?
      .../Porting/bisect.pl --target t/op/sort.t
 
-This is not a very useful example.  The lack of C<--start> and C<--end> tags means that bisection would start with perl 2 and end with blead and the first failure, for whatever reason, would constitute "the first bad commit".  Moreover, failures of F<t/*.t> files are unlikely to persist in blead for very long as both the failures and the breaking commit are usually quickly spotted.
+This is not a very useful example.  The lack of C<--start> and C<--end> tags
+means that bisection would start with perl 2 and end with blead and the first
+failure, for whatever reason, would constitute "the first bad commit".
+Moreover, failures of F<t/*.t> files are unlikely to persist in blead for very
+long as both the failures and the breaking commit are usually quickly spotted.
 
 So we will substitute a recent porting test failure.
 
@@ -48,9 +52,9 @@ SKIP: {
     note("Test requires configure/build perl; this will take some time ...");
 
     my @switches = (
-        '--target' => 't/porting/readme.t',
-        '--start' => 'f759ab8b97ee',
-        '--end' => '90ea72c81e20',
+        '--target'  => 't/porting/readme.t',
+        '--start'   => 'f759ab8b97ee',
+        '--end'     => '90ea72c81e20',
         '--verbose',
     );
     my $expected = '6f7602e52fb35f8f5c2c5c92b4266f41e41d13d4';
