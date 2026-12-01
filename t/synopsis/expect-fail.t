@@ -6,7 +6,7 @@ use Test::More;
 use Cwd;
 use File::Spec;
 use lib ("./t/lib");
-use Testing qw( 
+use Testing qw(
     get_breaking_sha
     prepare_for_bisection
     cleanup_after_bisection

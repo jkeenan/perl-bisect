@@ -37,4 +37,5 @@ t/synopsis/post-options-processing-crash.t
 t/synopsis/post-options-processing.t
 t/synopsis/README
 t/synopsis/target-t-file.t
+t/synopsis/test-build.t
 Todo
