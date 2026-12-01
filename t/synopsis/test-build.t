@@ -23,7 +23,7 @@ From Porting/bisect-runner.pl SYNOPSIS
          # What was the last revision to build with these options?
      .../Porting/bisect.pl --test-build -Dd_dosuid
 
-https://github.com/Perl/perl5/issues/21909
+From: https://github.com/Perl/perl5/issues/21909
 
 $ perl Porting/bisect.pl \
 -Dcc=gcc -Accflags=-DNO_LOCALE_MESSAGES \
