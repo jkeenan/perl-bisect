@@ -18,11 +18,11 @@ src/bisect.pl
 t/001-load.t
 t/002-new.t
 t/004-force-manifest.t
+t/examples/debugging-crash.t
 t/examples/README
 t/functional/post-options-processing-reversed-expectations.t
 t/functional/README
 t/lib/Testing.pm
-t/pending/011-crash-script.t
 t/switches/module-bbc.t
 t/switches/one-liner.t
 t/switches/README
