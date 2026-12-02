@@ -36,6 +36,17 @@ Date:   Fri Jul 17 16:52:35 2026 -0600
 
     Fixes #24339
 
+    https://github.com/Perl/perl5/issues/24385
+
+perl Porting/bisect.pl \
+--module=B::Tap \
+--start=v5.28.0 \
+--end=v5.32.0
+
+breaking commit: f0d08550371fd1ddd8c85e309492802884a5a804
+--start=b0a7849dfb8094e767cc24bc20d8a8f704e899dd \
+--end=4ef0eb8d1c25055f5231b8c51fcbecd3000356ae \
+
 =cut
 
 SKIP: {
@@ -56,6 +67,26 @@ SKIP: {
     is($sha, $expected, "Got expected breaking commit: $expected")
         or diag("Instead, got <$sha>");
 };
+
+
+#SKIP: {
+#    skip "Lengthy: configures and builds perl", 2
+#        unless $ENV{RUN_LONG_RUNNING_TESTS};
+#    note("Test requires configure/build perl; this will take some time ...");
+#
+#    my @switches = (
+#        "--module"    => 'B::Tap',
+#        "--start"    => 'b0a7849dfb8094e767cc24bc20d8a8f704e899dd',
+#        "--end"      => '4ef0eb8d1c25055f5231b8c51fcbecd3000356ae',
+#        "--verbose",
+#    );
+#    my $expected = 'f0d08550371fd1ddd8c85e309492802884a5a804';
+#    my $rv = system($^X, $bisector, @switches);
+#    is($rv, 0, "system call returned 0, as expected");
+#    my $sha = get_breaking_sha($checkout_dir);
+#    is($sha, $expected, "Got expected breaking commit: $expected")
+#        or diag("Instead, got <$sha>");
+#};
 
 done_testing();
 
