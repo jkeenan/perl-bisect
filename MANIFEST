@@ -32,9 +32,9 @@ t/switches/validate.t
 t/synopsis/01-colon-equal-operator.t
 t/synopsis/02-expect-fail.t
 t/synopsis/03-target-t-file.t
+t/synopsis/04-match-pattern-removed.t
 t/synopsis/colon-equal-operator-reversed-expectations.t
 t/synopsis/match-pattern-introduced.t
-t/synopsis/match-pattern-removed.t
 t/synopsis/post-options-processing-crash.t
 t/synopsis/post-options-processing.t
 t/synopsis/README
