@@ -37,6 +37,6 @@ t/synopsis/05-match-pattern-introduced.t
 t/synopsis/06-post-options-processing.t
 t/synopsis/07-post-options-processing-crash.t
 t/synopsis/08-colon-equal-operator-reversed-expectations.t
+t/synopsis/09-test-build.t
 t/synopsis/README
-t/synopsis/test-build.t
 Todo
