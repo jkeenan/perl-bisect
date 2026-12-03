@@ -23,6 +23,7 @@ t/examples/README
 t/functional/post-options-processing-reversed-expectations.t
 t/functional/README
 t/lib/Testing.pm
+t/pending/README
 t/switches/module-bbc.t
 t/switches/one-liner.t
 t/switches/README
