@@ -18,7 +18,7 @@ src/bisect.pl
 t/001-load.t
 t/002-new.t
 t/004-force-manifest.t
-t/examples/debugging-crash.t
+t/examples/04-debugging-crash.t
 t/examples/README
 t/functional/post-options-processing-reversed-expectations.t
 t/functional/README
@@ -39,5 +39,8 @@ t/synopsis/09-test-build.t
 t/synopsis/pending/06-post-options-processing.t
 t/synopsis/pending/07-post-options-processing-crash.t
 t/synopsis/pending/10-valgrind.t
+t/synopsis/pending/11-modules-multiple.t
+t/synopsis/pending/12-with-module.t
+t/synopsis/pending/13-cpan-config-dir.t
 t/synopsis/README
 Todo
