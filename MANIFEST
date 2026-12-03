@@ -29,8 +29,8 @@ t/switches/one-liner.t
 t/switches/README
 t/switches/usage.t
 t/switches/validate.t
+t/synopsis/01-colon-equal-operator.t
 t/synopsis/colon-equal-operator-reversed-expectations.t
-t/synopsis/colon-equal-operator.t
 t/synopsis/expect-fail.t
 t/synopsis/match-pattern-introduced.t
 t/synopsis/match-pattern-removed.t
