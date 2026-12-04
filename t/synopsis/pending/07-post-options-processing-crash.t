@@ -2,11 +2,12 @@
 use 5.14.0;
 use warnings;
 
-use Test::More skip_all => "Lack suitable example";
+use Test::More;
 use Carp;
 use Cwd;
 use File::Spec;
 use File::Temp qw(tempdir tempfile);
+use lib ("./t/lib");
 use Testing qw(
     get_breaking_sha
     prepare_for_bisection
@@ -28,37 +29,57 @@ Since a crash is a very particular type of test failure (segfault, abort,
 etc.), a suitable example for this will be a case much like the one yet to be
 provided for t/synopsis/post-options-processing.t.
 
+             .../perl/Porting/bisect.pl \
+               --start v5.18.4 \
+               --end ed958fa315 \
+               -DDEBUGGING \
+               --target miniperl \
+               --crash \
+               -- ./miniperl -Ilib -DXv -e '{ my $n=1; *foo= sub () { $n }; }'
+
+export MYLIB=/home/jkeenan/gitwork/noncore/perl-bisect && \
+perl -I$MYLIB/lib bin/bisect.pl \
+--start=21195f4d7c569ffbbfc383cb731fb11abd237028 \
+--end=0b2df18fd3736ebdac552d596b8976109f9f4643 \
+-DDEBUGGING \
+--target=miniperl \
+--crash \
+--verbose \
+-- ./miniperl -Ilib -DXv -e '{ my $n=1; *foo= sub () { $n }; }' \
+2>&1 | tee $P5P_DIR/bisection/full-invocation-crash.202612040924.log
+
 =cut
 
 #my $tdir = tempdir(CLEANUP => 1);
 my $tdir = tempdir();
 
-# CODE creating a file ($script) in a tempdir which once PASSed and now FAILs
-# with a crash.
-#
-#
-#  SKIP: {
-#      skip "Lengthy run: configures and builds perl", 2
-#          unless $ENV{RUN_LONG_RUNNING_TESTS};
-#      note("Test requires configure/build perl; this will take some time ...");
-#
-#      my @switches = (
-#          '--start'       => '',
-#          '--end'         => '',
-#          '--verbose',
-#      );
-#
-#      my $expected = '';
-#
-#      my $cmd = join(' ' => $^X, $bisector, @switches);
-#      $cmd   .= " -- ";
-#      $cmd   .= "./perl -Ilib -I${tdir} -c $script";
-#      my $rv = system($cmd);
-#      is($rv, 0, "system call returned 0, as expected");
-#      my $sha = get_breaking_sha($checkout_dir);
-#      is($sha, $expected, "Got expected breaking commit: $expected")
-#          or diag("Instead, got <$sha>");
-#  }
+SKIP: {
+    skip "Lengthy run: configures and builds perl", 2
+        unless $ENV{RUN_LONG_RUNNING_TESTS};
+    note("Test requires configure/build perl; this will take some time ...");
+
+    my @switches = (
+        '-DDEBUGGING',
+        '--target'       => 'miniperl',
+        '--start'        => '21195f4d7c569ffbbfc383cb731fb11abd237028',
+        '--end'          => '0b2df18fd3736ebdac552d596b8976109f9f4643',
+        '--crash',
+        '--verbose',
+    );
+
+    my $expected = '1567c65ac069266bfe65959430c185babd476538';
+
+    my $n = '';
+    # The '$n' is vanishing!
+    my $cmd = join(' ' => $^X, $bisector, @switches);
+    $cmd   .= " -- ";
+    $cmd   .= "./miniperl -Ilib -DXv -e '{ my $n=1; *foo= sub () { $n }; }'";
+    my $rv = system($cmd);
+    is($rv, 0, "system call returned 0, as expected");
+    my $sha = get_breaking_sha($checkout_dir);
+    is($sha, $expected, "Got expected breaking commit: $expected")
+        or diag("Instead, got <$sha>");
+}
 
 done_testing();
 
