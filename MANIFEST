@@ -20,11 +20,11 @@ t/002-new.t
 t/004-force-manifest.t
 t/examples/03-start-segfault.t
 t/examples/04-debugging-crash.t
+t/examples/07-one-liner-start-warnings.t
 t/examples/pending/01-crash-under-miniperl.t
 t/examples/pending/02-break-cpan-threaded-only.t
 t/examples/pending/05-platform-compiler-specific-build-failure.t
 t/examples/pending/06-file-start-warnings.t
-t/examples/pending/07-one-liner-start-warnings.t
 t/examples/pending/08-stop-segfault.t
 t/examples/pending/09-stop-warnings.t
 t/examples/pending/10-stop-crash-local-module.t
