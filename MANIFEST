@@ -29,7 +29,6 @@ t/examples/pending/05-platform-compiler-specific-build-failure.t
 t/examples/pending/06-file-start-warnings.t
 t/examples/pending/09-stop-warnings.t
 t/examples/README
-t/functional/post-options-processing-reversed-expectations.t
 t/functional/README
 t/lib/Testing.pm
 t/pending/README
@@ -86,10 +85,10 @@ t/synopsis/04-match-pattern-removed.t
 t/synopsis/05-match-pattern-introduced.t
 t/synopsis/08-colon-equal-operator-reversed-expectations.t
 t/synopsis/09-test-build.t
+t/synopsis/11-modules-multiple.t
 t/synopsis/pending/06-post-options-processing.t
 t/synopsis/pending/07-post-options-processing-crash.t
 t/synopsis/pending/10-valgrind.t
-t/synopsis/pending/11-modules-multiple.t
 t/synopsis/pending/12-with-module.t
 t/synopsis/pending/13-cpan-config-dir.t
 t/synopsis/README
