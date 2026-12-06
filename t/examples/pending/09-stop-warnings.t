@@ -5,6 +5,7 @@ use warnings;
 use Test::More;
 use Cwd;
 use File::Spec;
+use File::Temp qw(tempdir tempfile);
 use lib ("./t/lib");
 use Testing qw(
     get_breaking_sha
@@ -34,40 +35,32 @@ end:   9bce496f83cb607054f21c015c5f377c24c86bfd
 
 =cut
 
+my $tdir = tempdir(CLEANUP => 1);
+
 SKIP: {
     skip "Lengthy: configures and builds perl", 2
         unless $ENV{RUN_LONG_RUNNING_TESTS};
     note("Test requires configure/build perl; this will take some time ...");
 
-=pod
+    local $ENV{PERL5DB} = 'sub DB::DB {}';
 
-Without using File::Temp, must write the following code to a temporary file on
-disk outside the repository:
+    my $tfile = File::Spec->catfile($tdir, '21564b.pl ');
 
-    $ cat ../21564b.pl
+    open my $OUT, '>', $tfile or die "Unable to open $tfile for writing";
+    print $OUT <<~EOF;
     #!/usr/bin/perl
     
-    #use strict;
+    use strict; no strict 'refs';
     use warnings;
     use B qw(svref_2object SVf_IOK);
     
-    use v5.10;
-    
-    my $b = svref_2object(\(${"_<../21564b.pl"}[4]));
+    my $b = svref_2object(\(${"_<$tfile"}[4]));
     unless ($b->FLAGS & SVf_IOK) {
       die "Fail!";
     }
-    say "Ok";
-
-Must then figure out if this will work with Perl5::Bisect and, if so, how to
-shove it into this testing framework.
-
-    PERL5DB='sub DB::DB {}' perl ../bisect.pl \
-    --start=v5.35.5 \
-    --end=v5.35.6 \
-    -- ./perl -Ilib -d ../21564b.pl
-
-=cut
+    print "Ok\n";
+    EOF
+    close $OUT or die "Unable to close $tfile after writing";
 
     my @switches = (
         '--start'       => '0617c8b316aa29eb99f87ffa2c78b5818f13ebde',
@@ -78,9 +71,9 @@ shove it into this testing framework.
 
     my $expected = '0cdbe2162863542f45a5faa22e46c1aa76c029cb';
 
-    my $cmd = join(' ' => "PERL5DB='sub DB::DB {}'", $^X, $bisector, @switches);
+    my $cmd = join(' ' => $^X, $bisector, @switches);
     $cmd   .= " -- ";
-    $cmd   .= "./perl -Ilib -d ../21564b.pl",
+    $cmd   .= "./perl -Ilib $tfile",
 
 say STDERR "XXX: <$cmd>";
     my $rv = system($cmd);
