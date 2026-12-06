@@ -70,17 +70,38 @@ shove it into this testing framework.
 =cut
 
     my @switches = (
-        '--target'      => '',
         '--start'       => '0617c8b316aa29eb99f87ffa2c78b5818f13ebde',
         '--end'         => '9bce496f83cb607054f21c015c5f377c24c86bfd',
         '--expect-fail',
         '--verbose',
-        '--one-liner',  => '',
     );
 
     my $expected = '0cdbe2162863542f45a5faa22e46c1aa76c029cb';
 
-    my $rv = system($^X, $bisector, @switches);
+    my $cmd = join(' ' => "PERL5DB='sub DB::DB {}'", $^X, $bisector, @switches);
+    $cmd   .= " -- ";
+    $cmd   .= "./perl -Ilib -d ../21564b.pl",
+
+say STDERR "XXX: <$cmd>";
+    my $rv = system($cmd);
+
+=pod
+
+NOT WORKING: $rv is 512 at conclusion of --end revision but doesn't proceed to
+--start revision and system call returns 0
+
+VVV: @ARGV in fall-through case: ./perl -Ilib -d ../21564b.pl
+WWW: $ret calculated within run_report_and_exit(): 512
+XXX: $ret calculated within run_report_and_exit(): 512
+HEAD is now at 9bce496f83 don't try to clean up the COP pointer during global destruction
+good - non-zero exit from ./perl -Ilib -d ../21564b.pl
+That took 62 seconds.
+not ok 1 - system call returned 0, as expected
+Dubious, test returned 1 (wstat 256, 0x100)
+Failed 1/1 subtests
+
+=cut
+
     is($rv, 0, "system call returned 0, as expected");
     my $sha = get_breaking_sha($checkout_dir);
     is($sha, $expected, "Got expected breaking commit: $expected")
