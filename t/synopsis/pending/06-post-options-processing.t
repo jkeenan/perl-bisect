@@ -35,7 +35,9 @@ simply have to provide a case where we provided post-options-processing (' --
 #my $tdir = tempdir(CLEANUP => 1);
 my $tdir = tempdir();
 
-# CODE creating a file ($script) in a tempdir which once PASSed and now FAILs.
+# NEEDED: CODE creating a file ($script) in a tempdir which once PASSed and now FAILs.
+# We will need such a file because this program is concerned with
+# post-options-processing, i.e., what comes after " -- "
 #
 #
 #  SKIP: {
