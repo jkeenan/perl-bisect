@@ -1,4 +1,4 @@
-# t/examples/10-stop-crash-local-module.t
+# t/examples/11-stop-crash-local-module.t
 use 5.14.0;
 use warnings;
 
