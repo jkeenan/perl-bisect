@@ -12,6 +12,7 @@ Makefile.PL
 MANIFEST			This list of files
 MANIFEST.SKIP
 README
+sorts
 src/bisect-example.sh
 src/bisect-runner.pl
 src/bisect.pl
@@ -22,12 +23,13 @@ t/examples/03-start-segfault.t
 t/examples/04-debugging-crash.t
 t/examples/07-one-liner-start-warnings.t
 t/examples/08-stop-segfault.t
-t/examples/10-stop-crash-local-module.t
+t/examples/11-stop-crash-local-module.t
 t/examples/pending/01-crash-under-miniperl.t
 t/examples/pending/02-break-cpan-threaded-only.t
 t/examples/pending/05-platform-compiler-specific-build-failure.t
 t/examples/pending/06-file-start-warnings.t
 t/examples/pending/09-stop-warnings.t
+t/examples/pending/10-debugger-problem.t
 t/examples/README
 t/functional/README
 t/lib/Testing.pm
