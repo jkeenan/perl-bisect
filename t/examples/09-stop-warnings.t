@@ -1,4 +1,4 @@
-# t/examples/pending/09-stop-warnings.t
+# t/examples/09-stop-warnings.t
 use 5.14.0;
 use warnings;
 
