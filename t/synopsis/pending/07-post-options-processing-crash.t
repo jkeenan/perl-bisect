@@ -37,21 +37,52 @@ provided for t/synopsis/post-options-processing.t.
                --crash \
                -- ./miniperl -Ilib -DXv -e '{ my $n=1; *foo= sub () { $n }; }'
 
-export MYLIB=/home/jkeenan/gitwork/noncore/perl-bisect && \
-perl -I$MYLIB/lib bin/bisect.pl \
+Verified Dec 08 with tighter commit scope:
+
+../perl/Porting/bisect.pl \
+-DDEBUGGING \
 --start=21195f4d7c569ffbbfc383cb731fb11abd237028 \
 --end=0b2df18fd3736ebdac552d596b8976109f9f4643 \
--DDEBUGGING \
 --target=miniperl \
 --crash \
---verbose \
--- ./miniperl -Ilib -DXv -e '{ my $n=1; *foo= sub () { $n }; }' \
-2>&1 | tee $P5P_DIR/bisection/full-invocation-crash.202612040924.log
+-- ./miniperl -Ilib -DXv -e '{ my $n=1; *foo= sub () { $n }; }'
+echo $?
+...
+Pad CV clone
+  Proto: CV=0x60a190ef1630 (ANON), OUTSIDE=0x60a190ece588 (MAIN)
+    PADLIST = 0x60a190ef6bf0
+    PADNAME = 0x60a190ef1648(0x60a190edd490) PAD = 0x60a190ef15b8(0x60a190efe210)
+         1. 0x0<0> FAKE "$n" flags=0x0 index=1
+miniperl: pad.c:1999: S_cv_dump: Assertion `!(((XPVCV*)({ void *_p = (((CV*)(cv))->sv_any); _p; }))->xcv_flags & 0x0008)' failed.
+HEAD is now at 1567c65ac0 pad.c: Move constant closure code
+bad - non-zero exit from ./miniperl -Ilib -DXv -e { my $n=1; *foo= sub () { $n }; }
+1567c65ac069266bfe65959430c185babd476538 is the first bad commit
+commit 1567c65ac069266bfe65959430c185babd476538
+Author: Father Chrysostomos <sprout@cpan.org>
+Date:   Fri Oct 31 22:08:52 2014 -0700
+
+    pad.c: Move constant closure code
+...
+
+Will it work inside Perl5::Bisect?
+
+export MYLIB=/home/jkeenan/gitwork/noncore/perl-bisect && \
+perl -I$MYLIB/lib bin/bisect.pl \
+-DDEBUGGING \
+--start=21195f4d7c569ffbbfc383cb731fb11abd237028 \
+--end=0b2df18fd3736ebdac552d596b8976109f9f4643 \
+--target=miniperl \
+--crash \
+-- ./miniperl -Ilib -DXv -e '{ my $n=1; *foo= sub () { $n }; }'; echo $?
+
+...
+bisect found first bad commit
+That took 68 seconds.
+0
+
+Now, can we put this in a test framework?
 
 =cut
-
-#my $tdir = tempdir(CLEANUP => 1);
-my $tdir = tempdir();
 
 SKIP: {
     skip "Lengthy run: configures and builds perl", 2
@@ -60,9 +91,9 @@ SKIP: {
 
     my @switches = (
         '-DDEBUGGING',
-        '--target'       => 'miniperl',
         '--start'        => '21195f4d7c569ffbbfc383cb731fb11abd237028',
         '--end'          => '0b2df18fd3736ebdac552d596b8976109f9f4643',
+        '--target'       => 'miniperl',
         '--crash',
         '--verbose',
     );
@@ -73,7 +104,7 @@ SKIP: {
     # The '$n' is vanishing!
     my $cmd = join(' ' => $^X, $bisector, @switches);
     $cmd   .= " -- ";
-    $cmd   .= "./miniperl -Ilib -DXv -e '{ my $n=1; *foo= sub () { $n }; }'";
+    $cmd   .= "./miniperl -Ilib -DXv -e '{ my \$n=1; *foo= sub () { \$n }; }'";
     my $rv = system($cmd);
     is($rv, 0, "system call returned 0, as expected");
     my $sha = get_breaking_sha($checkout_dir);
