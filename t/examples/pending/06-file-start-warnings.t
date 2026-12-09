@@ -46,8 +46,48 @@ L<Commit 125e1a3|https://github.com/Perl/perl5/commit/125e1a36a939>
 
 =back
 
-PROBLEMs: one-liner contains a system call; need to write warnings to a temp
-file
+PROBLEM: need to write warnings to a temp
+
+PROBLEM: one-liner contains a system call
+
+PROBLEM: Trying to reproduce the problem (Dec 9 2026), I got this result:
+
+    ../perl/Porting/bisect.pl \
+    --start=0108ded06b75d7cd668faeaf9ade081ce59c1714 \
+    --end=23a85c2202bcf4c9608c464b55ce80c4bc91f2bb \
+    --target=test_prep \
+    --one-liner 'chdir("t"); system("./perl harness ../dist/Tie-File/t/43_synopsis.t
+        2>$ENV{ERR}"); -s $ENV{ERR} and die "See $ENV{ERR} for warnings thrown";' && echo $?
+
+...
+    ./perl -Ilib -I. -f pod/buildtoc -q
+    cd t && (rm -f perl; /usr/bin/ln -s ../perl perl)
+    ../dist/Tie-File/t/43_synopsis.t .. ok     
+    All tests successful.
+    Files=1, Tests=21,  0 wallclock secs ( 0.01 usr  0.00 sys +  0.02 cusr  0.00 csys =  0.03 CPU)
+    Result: PASS
+    HEAD is now at 23a85c2202 pp_sort.c: remove the remains of quicksort
+    good - zero exit from ./perl -Ilib -e chdir("t"); system("./perl harness ../dist/Tie-File/t/43_synopsis.t
+                2>$ENV{ERR}"); -s $ENV{ERR} and die "See $ENV{ERR} for warnings thrown";
+    Runner returned 0 for end revision at ../perl/Porting/bisect.pl line 233.
+
+And:
+
+    $ ls -l /tmp/err
+    -rw-rw-r-- 1 jkeenan jkeenan 0 Dec  9 16:15 /tmp/err
+
+THOUGHT: In retrospect, would it have been better to try to reduce this:
+
+        system(
+          "./perl harness ../dist/Tie-File/t/43_synopsis.t
+            2>$ENV{ERR}"
+        );
+
+...  to somthing that could be handled by something like:
+
+    -- ./perl -Ilib -MTie::File ...
+
+IMPLICATION:  This example from Tie::File is no longer suitable.
 
 =cut
 
