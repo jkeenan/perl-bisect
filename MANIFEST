@@ -12,7 +12,6 @@ Makefile.PL
 MANIFEST			This list of files
 MANIFEST.SKIP
 README
-sorts
 src/bisect-example.sh
 src/bisect-runner.pl
 src/bisect.pl
@@ -85,11 +84,11 @@ t/synopsis/02-expect-fail.t
 t/synopsis/03-target-t-file.t
 t/synopsis/04-match-pattern-removed.t
 t/synopsis/05-match-pattern-introduced.t
+t/synopsis/07-post-options-processing-crash.t
 t/synopsis/08-colon-equal-operator-reversed-expectations.t
 t/synopsis/09-test-build.t
 t/synopsis/11-modules-multiple.t
 t/synopsis/pending/06-post-options-processing.t
-t/synopsis/pending/07-post-options-processing-crash.t
 t/synopsis/pending/10-valgrind.t
 t/synopsis/pending/12-with-module.t
 t/synopsis/pending/13-cpan-config-dir.t
