@@ -33,6 +33,7 @@ t/examples/README
 t/functional/README
 t/lib/Testing.pm
 t/pending/README
+t/switches/22-with-module_module1-module2.t
 t/switches/module-bbc.t
 t/switches/one-liner.t
 t/switches/pending/01-start_commit-ish.t
@@ -56,7 +57,6 @@ t/switches/pending/18-no-match_pattern.t
 t/switches/pending/19-valgrind.t
 t/switches/pending/20-test-build.t
 t/switches/pending/21-module_module1-module2,.t
-t/switches/pending/22-with-module_module1-module2.t
 t/switches/pending/23-no-module-tests.t
 t/switches/pending/24-test-module.t
 t/switches/pending/25-cpan-config-dir_-home-blah-custom.t
