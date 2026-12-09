@@ -88,9 +88,9 @@ t/synopsis/07-post-options-processing-crash.t
 t/synopsis/08-colon-equal-operator-reversed-expectations.t
 t/synopsis/09-test-build.t
 t/synopsis/11-modules-multiple.t
+t/synopsis/12-with-module.t
 t/synopsis/pending/06-post-options-processing.t
 t/synopsis/pending/10-valgrind.t
-t/synopsis/pending/12-with-module.t
 t/synopsis/pending/13-cpan-config-dir.t
 t/synopsis/README
 Todo
