@@ -133,13 +133,13 @@ say 'RRR: @ARGV before determination of target: ', join(' ' => @ARGV);
 say 'RRR1: ', (defined $target) ? "target is defined; it's <$target>" : "target is NOT defined";
 say 'RRR2: ', (defined $match)  ? "match is defined; it's <$match>" : "match is NOT defined";
 
-if (!defined $target) {
-say 'RRR3a: We are here!';
+if (! defined $target) {
+say 'RRR3a: target is not defined';
     match_and_exit(undef, [@ARGV], $match, \%options) if $match;
     $target = 'test_prep';
 }
 elsif ($target eq 'none') {
-say 'RRR3b: We are here!';
+say 'RRR3b: target is \'none\'';
     match_and_exit(undef, [@ARGV], $match, \%options) if $match;
     run_report_and_exit(\%options, @ARGV);
 }
