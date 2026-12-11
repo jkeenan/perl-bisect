@@ -39,6 +39,7 @@ t/switches/one-liner.t
 t/switches/pending/01-start_commit-ish.t
 t/switches/pending/02-end_commit-ish.t
 t/switches/pending/03-target-file-ending-in-t.t
+t/switches/pending/03-target-none.t
 t/switches/pending/04-one-liner_code_to_run.t
 t/switches/pending/05-e_code_to_run.t
 t/switches/pending/06-c.t
