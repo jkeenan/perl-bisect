@@ -101,7 +101,6 @@ SKIP: {
     my $expected = '1567c65ac069266bfe65959430c185babd476538';
 
     my $n = '';
-    # The '$n' is vanishing!
     my $cmd = join(' ' => $^X, $bisector, @switches);
     $cmd   .= " -- ";
     $cmd   .= "./miniperl -Ilib -DXv -e '{ my \$n=1; *foo= sub () { \$n }; }'";
