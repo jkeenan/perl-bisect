@@ -10,12 +10,10 @@ use File::Spec;
 # we're calling '-I${MYLIB}' on the command-line.  That command-line setting
 # does not extend to this program; hence the need for 'use lib' here.
 use lib ("$ENV{HOME}/gitwork/noncore/perl-bisect/lib");
-use Perl5::Bisect::Runner qw(
-    set_runner_defaults
+use Perl5::Bisect::Runner;
+use Perl5::Bisect::Runner::Subs qw(
     getoptions_and_set_argv
     check_options
-);
-use Perl5::Bisect::Runner::Subs qw(
     prepare_one_build
 );
 use Perl5::Bisect::Auxiliary qw(
@@ -47,7 +45,9 @@ use Perl5::Bisect::Patching qw(
 );
 
 
-my $data = set_runner_defaults;
+my $self = Perl5::Bisect::Runner->new();
+$self->set_runner_defaults();
+my $data = $self->get_data();
 
 my (@targets, %options, $run_with_our_perl, %defines, @paths);
 

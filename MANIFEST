@@ -18,6 +18,7 @@ src/bisect-runner.pl
 src/bisect.pl
 t/001-load.t
 t/002-new.t
+t/003-runner-new.t
 t/004-force-manifest.t
 t/examples/03-start-segfault.t
 t/examples/04-debugging-crash.t

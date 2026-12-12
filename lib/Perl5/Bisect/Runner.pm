@@ -1,19 +1,9 @@
 package Perl5::Bisect::Runner;
 use 5.14.0;
 use warnings;
+use Carp;
 use Cwd;
-use File::Temp qw(tempdir);
-use Getopt::Long qw(:config bundling no_auto_abbrev);
-use Data::Dump qw(dd pp);
-our ( $VERSION, @ISA, @EXPORT_OK );
-$VERSION = "0.01";
-require Exporter;
-@ISA         = qw(Exporter);
-@EXPORT_OK = ( qw|
-    set_runner_defaults
-    getoptions_and_set_argv
-    check_options
-|);
+our $VERSION = "0.01";
 use Perl5::Bisect::Auxiliary qw(
     check_shebang
     die_255
@@ -22,9 +12,92 @@ use Perl5::Bisect::Auxiliary qw(
 
 =head1 NAME
 
-Perl5::Bisect::Runner - top level subroutines for bin/bisect-runner.pl
+Perl5::Bisect::Runner - top level methods for bin/bisect-runner.pl
 
-=head1 SUBROUTINES
+=head1 METHODS
+
+=head2 C<new()>
+
+=over 4
+
+=item * Purpose
+
+Perl5::Bisect::Runner constructor.
+
+=item * Arguments
+
+Currently takes only one optional argument: a reference to a hash with one
+key-value pair, C<verbose>, whose value should be set to a Perl-true value if
+verbose output is desired.
+
+    my $self = Perl5::Bisect::Runner->new( { verbose => 1 } );
+
+If that hash-reference is not provided, then C<verbose> will default to a
+Perl-false value.
+
+=item * Return Value
+
+Perl5::Bisect::Runner object.
+
+=item * Comment
+
+Interface likely to change.  Most of the work will be done by subsequent methods.
+
+=back
+
+=cut
+
+sub new {
+    my $class = shift;
+    croak "new() takes only 0 or 1 argument"
+        if scalar(@_) > 1;
+    my $data = {};
+    my $arg = shift;
+    if (defined $arg) {
+        croak "Argument to new() must be hash reference"
+            unless ref($arg) eq 'HASH';
+        croak "Hash reference passed to new() must contain only one element"
+            unless scalar keys %{$arg} == 1;
+        croak "Hash reference passed to new() must contain 'verbose' element"
+            unless exists $arg->{verbose};
+        $data->{verbose} = $arg->{verbose};
+    }
+    else {
+        $data->{verbose} = '';
+    }
+    return bless $data, $class;
+}
+
+=head2 C<get_data()>
+
+=over 4
+
+=item * Purpose
+
+Accessor to the data in the Perl5::Bisect::Runner object.
+
+=item * Arguments
+
+    my $data = $self->get_data();
+
+None.
+
+=item * Return Value
+
+Hash reference.
+
+=item * Comment
+
+Yeah, it's crude and doesn't hide anything.
+
+=back
+
+=cut
+
+sub get_data {
+    my $self = shift;
+    return { %{$self} };
+}
 
 =head2 C<set_runner_defaults()>
 
@@ -32,18 +105,19 @@ Perl5::Bisect::Runner - top level subroutines for bin/bisect-runner.pl
 
 =item * Purpose
 
-Handle what's needed before we call C<Getopt::Long::GetOptions()> to process
+Handle what is needed before we call C<Getopt::Long::GetOptions()> to process
 arguments passed from the bisector to the runner's command-line.
 
 =item * Arguments
 
-    my $data = set_runner_defaults;
+    $self->set_runner_defaults;
 
-None.
+None needed; it's setting default values, in part by reading machine
+characteristics.
 
 =item * Return Value
 
-Reference to a hash with these 4 elements:
+Perl5::Bisect::Runner object:  reference to a hash with these 5 elements:
 
     targets (array ref)
     options (hash ref)
@@ -58,6 +132,8 @@ Reference to a hash with these 4 elements:
 =cut
 
 sub set_runner_defaults {
+    my $self = shift;
+
     my @targets =
         qw(none config.sh config.h miniperl lib/Config.pm Fcntl perl test_prep);
 
@@ -103,278 +179,43 @@ sub set_runner_defaults {
     push @paths, qw(/usr/local/lib /lib /usr/lib)
         unless $linux64;
 
-    my %data = (
+    my %newdata = (
         targets             => \@targets,
         options             => \%options,
         run_with_our_perl   => $run_with_our_perl,
         defines             => \%defines,
         paths               => \@paths,
     );
+    for my $el (keys %newdata) {
+        ${$self}{$el} = $newdata{$el};
+    }
 
-    return \%data;
+    return $self;
 }
 
-=head2 C<sub getoptions_and_set_argv()>
-
-=over 4
-
-=item * Purpose
-
-Process the switches and arguments on the command-line (C<@ARGV>) each time
-the bisector invokes the runner.  Does some initial validation of that data
-and may re-write C<@ARGV>.
-
-=item * Arguments
-
-    $data = getoptions_and_set_argv(\%options, \%defines);
-
-List of two hash references holding the current state of options and current
-state of defines.  Both are values found in the hash ref returned by
-C<set_runner_defaults()>.
-
-=item * Return Value
-
-Hash reference with the following elements:
-
-        argv                        array reference
-        defines                     hash reference
-        options                     hash reference
-        target                      string
-        match                       => $match,
-        aggressive_apple_security   string
-
-=item * Comment
-
-The runner's processing of the current state of the command-line is (under the
-current structure) entirely distinct from that of the bisector.  Moreover, the
-results of that processing are different each time the bisector invokes the
-runner.
-
-=back
-
-=cut
-
-sub getoptions_and_set_argv {
-    my ($options, $defines) = @_;
-
-    my $rv = GetOptions(
-        $options,
-        'target=s', 'make=s', 'jobs|j=i', 'crash', 'expect-pass=i',
-        'expect-fail' => sub { $options->{'expect-pass'} = 0; },
-        'clean!', 'one-liner|e=s@', 'c', 'l', 'w', 'match=s',
-        'no-match=s' => sub {
-            $options->{match} = $_[1];
-            $options->{'expect-pass'} = 0;
-        },
-        'force-manifest', 'force-regen', 'setpgrp!', 'timeout=i',
-        'test-build', 'validate',
-        'all-fixups', 'early-fixup=s@', 'late-fixup=s@', 'valgrind',
-        'check-args', 'check-shebang!', 'usage|help|?', 'gold=s',
-        'module=s', 'with-module=s', 'cpan-config-dir=s',
-        'test-module=s', 'no-module-tests',
-        'A=s@',
-        'D=s@' => sub {
-            my (undef, $val) = @_;
-            if ($val =~ /\A([^=]+)=(.*)/s) {
-                $defines->{$1} = length $2 ? $2 : "\0";
-            }
-            else {
-                $defines->{$val} = '';
-            }
-        },
-        'U=s@' => sub {
-            $defines->{$_[1]} = undef;
-        },
-    );
-    exit 255 unless $rv;
-
-    my $target = $options->{target};
-    my $match  = $options->{match};
-
-    # El Capitan (OS X 10.11) (and later) strip DYLD_LIBRARY_PATH
-    # from the environment of /bin/sh
-    # https://developer.apple.com/library/archive/documentation/Security/Conceptual/System_Integrity_Protection_Guide/RuntimeProtections/RuntimeProtections.html
-    #
-    # (They *could* have chosen instead to ignore it and pass it through. It would
-    # have the same direct effect, but maybe needing more coding. I suspect the
-    # choice to strip it was deliberate, as it will also eliminate a bunch more
-    # attack vectors, because it prevents you sneaking an override "into" something
-    # else you convince the user to run.)
-
-    my $aggressive_apple_security = "";
-    if ($^O eq 'darwin') {
-        require Cwd;
-        my $cwd = quotemeta Cwd::getcwd();
-        $aggressive_apple_security = "DYLD_LIBRARY_PATH=$cwd ";
-    }
-
-    # If, having built a perl in a git checkout, we were to run:
-    #
-    #     $ sh -c "cd t && ./perl TEST base/*.t"
-    #     t/base/cond ........ ok
-    #     t/base/if .......... ok
-    #     t/base/lex ......... ok
-    #     t/base/num ......... ok
-    #     t/base/pat ......... ok
-    #     t/base/rs .......... ok
-    #     t/base/term ........ ok
-    #     t/base/translate ... ok
-    #     t/base/while ....... ok
-    #     All tests successful.
-    #     Elapsed: 0 sec
-    #     u=0.01  s=0.00  cu=0.00  cs=0.01  scripts=9  tests=502
-    #
-    # This is a simple test of whether perl, at a given commit, tag or release, has
-    # been built or not.
-
-    if ($options->{validate} && !@ARGV) {
-        @ARGV = ('sh', '-c', "cd t && $aggressive_apple_security./perl TEST base/*.t");
-        say 'QQQ: @ARGV if \'validate\' requested: ', join(' ' => @ARGV);
-    }
-
-    if ($options->{usage}) {
-        usage(
-            "Called --usage switch on command-line",
-            0
-        );
-    }
-
-    # This needs to be done before the next arguments check, as it's populating
-    # @ARGV
-    if (defined $target && $target =~ /\.t\z/) {
-        # t/TEST doesn't have a reliable way to run the test script under valgrind
-        # The $ENV{VALGRIND} code was only added after v5.8.0, and is more
-        # geared to logging than to exiting on failure if errors are found.
-        # I guess one could fudge things by replacing the symlink t/perl with a
-        # wrapper script which invokes valgrind, but leave doing that until
-        # someone needs it. (If that's you, then patches welcome.)
-        foreach (qw(valgrind match validate test-build one-liner)) {
-            die_255("$0: Test-case targets can't be run with --$_")
-                if $options->{$_};
-        }
-        die_255("$0: Test-case targets can't be combined with an explicit test")
-            if @ARGV;
-
-        # Needing this unless is a smell suggesting that this implementation of
-        # test-case targets is not really in the right place.
-        unless ($options->{'check-args'}) {
-            # The top level sanity tests refuse to start or end a test run at a
-            # revision which skips, hence this test ensures reasonable sanity at
-            # automatically picking a suitable start point for both normal operation
-            # and --expect-fail
-            skip("Test case $target is not a readable file")
-                unless -f $target && -r _;
-        }
-
-        # t/TEST runs from and takes pathnames relative to t/, so need to strip
-        # out a leading t, or add ../ otherwise
-        unless ($target =~ s!\At/!!) {
-            $target = "../$target";
-        }
-        # AFAICT this is the last place in the runner where we assign to @ARGV
-        @ARGV = ('sh', '-c', "cd t && $aggressive_apple_security./perl TEST " . quotemeta $target);
-        $target = 'test_prep';
-    }
-    return {
-        argv                        => [ @ARGV ],
-        defines                     => $defines,
-        options                     => $options,
-        target                      => $target,
-        match                       => $match,
-        aggressive_apple_security   => $aggressive_apple_security,
-    };
+sub get_targets {
+    my $self = shift;
+    return [ @{$self->{targets}} ] // [];
 }
 
-=pod
+sub get_options {
+    my $self = shift;
+    return { %{$self->{options}} } // {};
+}
 
-Needs: @ARGV, $match, \%options, $run_with_our_perl,
+sub get_run_with_our_perl {
+    my $self = shift;
+    return $self->{run_with_our_perl};
+}
 
+sub get_defines {
+    my $self = shift;
+    return { %{$self->{defines}} } // {};
+}
 
-=cut
-
-=head2 C<check_options()>
-
-=over 4
-
-=item * Purpose
-
-Further verification of options passed to the runner.
-
-=item * Arguments
-
-    my $return_value = check_options({
-        argv        => [ @ARGV ],
-        match       => $match,
-        options     => \%options,
-        run_with_our_perl   => $run_with_our_perl,
-    });
-
-Reference to a hash with 4 elements:
-
-        argv                array reference
-        match               scalar
-        options             hash reference
-        run_with_our_perl   compiled regular expression
-
-=item * Return Value
-
-Exits with an exit value of C<255> if a problem is found, usually printing a
-usage statement as well.
-
-Returns true value if all goes well.
-
-=item * Comment
-
-=back
-
-=cut
-
-sub check_options {
-    my $data = shift;
-
-    unless (@{$data->{argv}} || $data->{match} || $data->{options}->{'test-build'}
-            || defined $data->{options}->{'one-liner'} || defined $data->{options}->{module}
-            || defined $data->{options}->{'test-module'}
-    ) {
-        usage(
-            "none of no \@ARGV, test-build, defined one-line, module, etc.",
-            255,
-        );
-    }
-
-    if (!$data->{options}->{'one-liner'} && ($data->{options}->{l} || $data->{options}->{w})) {
-       usage(
-           "Supplied --l or --w without -e clause or --one-liner",
-           255,
-       );
-    }
-
-    if ($data->{options}->{'no-module-tests'} && $data->{options}->{module}) {
-        usage(
-            "--module and --no-module-tests are mutually exclusive.",
-            255,
-        );
-    }
-
-    if ($data->{options}->{'no-module-tests'} && $data->{options}->{'test-module'}) {
-        usage(
-            "--test-module and --no-module-tests are mutually exclusive.",
-            255,
-        );
-    }
-
-    if ($data->{options}->{module} && $data->{options}->{'test-module'}) {
-        usage(
-            "--module and --test-module are mutually exclusive.",
-            255,
-        );
-    }
-
-    if ($data->{options}->{'check-shebang'} && @{$data->{argv}} && !$data->{options}->{match}) {
-        check_shebang(${$data->{argv}}[0], $data->{run_with_our_perl});
-    }
-
-    return 1;
+sub get_paths {
+    my $self = shift;
+    return [ @{$self->{paths}} ] // [];
 }
 
 1;
