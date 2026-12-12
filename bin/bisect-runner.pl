@@ -14,6 +14,8 @@ use Perl5::Bisect::Runner qw(
     set_runner_defaults
     getoptions_and_set_argv
     check_options
+);
+use Perl5::Bisect::Runner::Subs qw(
     prepare_one_build
 );
 use Perl5::Bisect::Auxiliary qw(

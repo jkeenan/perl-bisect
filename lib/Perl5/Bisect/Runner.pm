@@ -13,8 +13,8 @@ require Exporter;
     set_runner_defaults
     getoptions_and_set_argv
     check_options
-    prepare_one_build
 |);
+#    prepare_one_build
 use Perl5::Bisect::Auxiliary qw(
     check_shebang
     die_255
@@ -378,54 +378,54 @@ sub check_options {
     return 1;
 }
 
-=head2 C<prepare_one_build()>
-
-=over 4
-
-=item * Purpose
-
-=item * Arguments
-
-=item * Return Value
-
-=item * Comment
-
-=back
-
-=cut
-
-sub prepare_one_build {
-    my ($defines, $options) = @_;
-
-    my @ARGS = '-dEs';
-    foreach my $key (sort keys %{$defines}) {
-        my $val = $defines->{$key};
-        if (ref $val) {
-            push @ARGS, "-D$key=@$val";
-        }
-        elsif (!defined $val) {
-            push @ARGS, "-U$key";
-        }
-        elsif (!length $val) {
-            push @ARGS, "-D$key";
-        }
-        else {
-            $val = "" if $val eq "\0";
-            push @ARGS, "-D$key=$val";
-        }
-    }
-    push @ARGS, map {"-A$_"} @{$options->{A}};
-
-    my $prefix;
-
-    # Testing a module? We need to install perl/cpan modules to a temp dir
-    if ($options->{module} || $options->{'with-module'} || $options->{'test-module'}) {
-      $prefix = tempdir(CLEANUP => 1);
-      push @ARGS, "-Dprefix=$prefix";
-      push @ARGS, "-Uversiononly", "-Dinstallusrbinperl=n";
-    }
-    return (\@ARGS, $prefix);
-}
+#=head2 C<prepare_one_build()>
+#
+#=over 4
+#
+#=item * Purpose
+#
+#=item * Arguments
+#
+#=item * Return Value
+#
+#=item * Comment
+#
+#=back
+#
+#=cut
+#
+#sub prepare_one_build {
+#    my ($defines, $options) = @_;
+#
+#    my @ARGS = '-dEs';
+#    foreach my $key (sort keys %{$defines}) {
+#        my $val = $defines->{$key};
+#        if (ref $val) {
+#            push @ARGS, "-D$key=@$val";
+#        }
+#        elsif (!defined $val) {
+#            push @ARGS, "-U$key";
+#        }
+#        elsif (!length $val) {
+#            push @ARGS, "-D$key";
+#        }
+#        else {
+#            $val = "" if $val eq "\0";
+#            push @ARGS, "-D$key=$val";
+#        }
+#    }
+#    push @ARGS, map {"-A$_"} @{$options->{A}};
+#
+#    my $prefix;
+#
+#    # Testing a module? We need to install perl/cpan modules to a temp dir
+#    if ($options->{module} || $options->{'with-module'} || $options->{'test-module'}) {
+#      $prefix = tempdir(CLEANUP => 1);
+#      push @ARGS, "-Dprefix=$prefix";
+#      push @ARGS, "-Uversiononly", "-Dinstallusrbinperl=n";
+#    }
+#    return (\@ARGS, $prefix);
+#}
 
 1;
 
