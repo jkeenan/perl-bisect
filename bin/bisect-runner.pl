@@ -78,6 +78,7 @@ exit 0 if $options{'check-args'};
 
 die_255("$0: Can't build $target")
     if defined $target && !grep {@targets} $target;
+# @targets not needed past this point
 
 foreach my $phase (qw(early late)) {
     next unless $options{"$phase-fixup"};
