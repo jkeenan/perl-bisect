@@ -51,20 +51,17 @@ $self->set_runner_defaults();
 $self->get_options_and_set_argv();
 
 my $data = $self->get_data();
-my (@targets, %options, $run_with_our_perl, %defines, @paths);
-
 @ARGV = @{$data->{argv}};
-@targets             = @{$data->{targets}};
-%options             = %{$data->{options}};
-$run_with_our_perl   = $data->{run_with_our_perl};
-%defines             = %{$data->{defines}};
-@paths               = @{$data->{paths}};
 
-my ($target, $match, $aggressive_apple_security);
+my @targets             = @{$self->get_targets};
+my %options             = %{$self->get_options};
+my $run_with_our_perl   = $self->get_run_with_our_perl;
+my %defines             = %{$self->get_defines};
+my @paths               = @{$self->get_paths};
 
-$target = $data->{target};
-$match = $data->{match};
-$aggressive_apple_security = $data->{aggressive_apple_security};
+my $target              = $data->{target};
+my $match               = $data->{match};
+my $aggressive_apple_security = $data->{aggressive_apple_security};
 
 my $return_value = check_options({
     argv        => [ @ARGV ],
