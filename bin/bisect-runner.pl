@@ -52,7 +52,7 @@ $self->get_options_and_set_argv();
 
 my $data = $self->get_data();
 @ARGV = @{$data->{argv}};
-
+print STDERR "LLL: argv after get_data: <", join(' ' => @ARGV), ">\n";
 my @targets             = @{$self->get_targets};
 my %options             = %{$self->get_options};
 my $run_with_our_perl   = $self->get_run_with_our_perl;
@@ -62,6 +62,7 @@ my @paths               = @{$self->get_paths};
 my $target              = $data->{target};
 my $match               = $data->{match};
 my $aggressive_apple_security = $data->{aggressive_apple_security};
+print STDERR "MMM: argv from method:    <", join(' ' => @{$self->get_current_argv}), ">\n";
 
 my $return_value = check_options({
     argv        => [ @ARGV ],

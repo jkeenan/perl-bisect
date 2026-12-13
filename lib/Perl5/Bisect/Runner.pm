@@ -260,7 +260,6 @@ runner.
 =cut
 
 sub get_options_and_set_argv {
-    #my ($options, $defines) = @_;
     my $self = shift;
     my $options = $self->get_options();
     my $defines = $self->get_defines();
@@ -396,6 +395,11 @@ sub get_options_and_set_argv {
     }
 
     return $self;
+}
+
+sub get_current_argv {
+    my $self = shift;
+    return [ @ARGV ];
 }
 
 1;
