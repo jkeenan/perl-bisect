@@ -12,7 +12,6 @@ use File::Spec;
 use lib ("$ENV{HOME}/gitwork/noncore/perl-bisect/lib");
 use Perl5::Bisect::Runner;
 use Perl5::Bisect::Runner::Subs qw(
-    getoptions_and_set_argv
     check_options
     prepare_one_build
 );
@@ -46,22 +45,20 @@ use Perl5::Bisect::Patching qw(
 
 
 my $self = Perl5::Bisect::Runner->new();
-$self->set_runner_defaults();
-my $data = $self->get_data();
 
+$self->set_runner_defaults();
+
+$self->get_options_and_set_argv();
+
+my $data = $self->get_data();
 my (@targets, %options, $run_with_our_perl, %defines, @paths);
 
+@ARGV = @{$data->{argv}};
 @targets             = @{$data->{targets}};
 %options             = %{$data->{options}};
 $run_with_our_perl   = $data->{run_with_our_perl};
 %defines             = %{$data->{defines}};
 @paths               = @{$data->{paths}};
-
-$data = getoptions_and_set_argv(\%options, \%defines);
-
-@ARGV = @{$data->{argv}};
-%options = %{$data->{options}};
-%defines = %{$data->{defines}};
 
 my ($target, $match, $aggressive_apple_security);
 
