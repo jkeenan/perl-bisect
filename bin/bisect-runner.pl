@@ -12,7 +12,6 @@ use File::Spec;
 use lib ("$ENV{HOME}/gitwork/noncore/perl-bisect/lib");
 use Perl5::Bisect::Runner;
 use Perl5::Bisect::Runner::Subs qw(
-    check_options
     prepare_one_build
 );
 use Perl5::Bisect::Auxiliary qw(
@@ -62,12 +61,7 @@ my $target              = $data->{target};
 my $match               = $data->{match};
 my $aggressive_apple_security = $data->{aggressive_apple_security};
 
-my $return_value = check_options({
-    argv        => [ @ARGV ],
-    match       => $match,
-    options     => \%options,
-    run_with_our_perl   => $run_with_our_perl,
-});
+my $return_value = $self->check_options();
 
 exit 0 if $options{'check-args'};
 

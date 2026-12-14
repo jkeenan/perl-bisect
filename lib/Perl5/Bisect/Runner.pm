@@ -402,5 +402,93 @@ sub get_current_argv {
     return [ @ARGV ];
 }
 
+=head2 C<check_options()>
+
+=over 4
+
+=item * Purpose
+
+Further verification of options passed to the runner.
+
+=item * Arguments
+
+    my $return_value = check_options({
+        argv        => [ @ARGV ],
+        match       => $match,
+        options     => \%options,
+        run_with_our_perl   => $run_with_our_perl,
+    });
+
+Reference to a hash with 4 elements:
+
+        argv                array reference
+        match               scalar
+        options             hash reference
+        run_with_our_perl   compiled regular expression
+
+=item * Return Value
+
+Exits with an exit value of C<255> if a problem is found, usually printing a
+usage statement as well.
+
+Returns true value if all goes well.
+
+=item * Comment
+
+=back
+
+=cut
+
+sub check_options {
+    my $self = shift;
+    my $options = $self->get_options();
+    my $current_argv = $self->get_current_argv();
+    my $match = $self->{match};
+
+    unless (@{$current_argv} || $match || $options->{'test-build'}
+            || defined $options->{'one-liner'} || defined $options->{module}
+            || defined $options->{'test-module'}
+    ) {
+        usage(
+            "none of no \@ARGV, test-build, defined one-line, module, etc.",
+            255,
+        );
+    }
+
+    if (!$options->{'one-liner'} && ($options->{l} || $options->{w})) {
+       usage(
+           "Supplied --l or --w without -e clause or --one-liner",
+           255,
+       );
+    }
+
+    if ($options->{'no-module-tests'} && $options->{module}) {
+        usage(
+            "--module and --no-module-tests are mutually exclusive.",
+            255,
+        );
+    }
+
+    if ($options->{'no-module-tests'} && $options->{'test-module'}) {
+        usage(
+            "--test-module and --no-module-tests are mutually exclusive.",
+            255,
+        );
+    }
+
+    if ($options->{module} && $options->{'test-module'}) {
+        usage(
+            "--module and --test-module are mutually exclusive.",
+            255,
+        );
+    }
+
+    if ($options->{'check-shebang'} && @{$current_argv} && !$options->{match}) {
+        check_shebang($current_argv->[0], $self->get_run_with_our_perl);
+    }
+
+    return 1;
+}
+
 1;
 
