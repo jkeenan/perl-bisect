@@ -1,4 +1,4 @@
-# t/examples/07-one-liner-start-warnings.t
+# t/examples/pending/07-one-liner-start-warnings.t
 use 5.14.0;
 use warnings;
 
@@ -71,6 +71,22 @@ Files=1, Tests=1, 45 wallclock secs ( 0.36 usr  0.07 sys + 127.23 cusr 22.21 csy
 Result: FAIL
 
 Hypothesis:  one-liner contains a system call to ./perl
+
+PROBLEM (Dec 14 2026):  At commit _____ , runner is exiting 0 from --end revision:
+
+cd ~/gitwork/perl2 && \
+checkoutblead && \
+export BISECTIONDIR="$P5P_DIR/bisection" && \
+export MYLIB=/home/jkeenan/gitwork/noncore/perl-bisect && \
+cd $MYLIB && \
+perl -I$MYLIB/lib bin/bisect.pl \
+--start=a1399808f7d0c25a44b5677fd6cafda57e658955 \
+--end=e1711683d9d75ff4314d29ad0ca2e4268edcbaca \
+--one-liner='system(qq|./perl -we "q{ab} =~ /.{-1,4}/" 2>$ENV{ERR}|); die "See $ENV{ERR} for warnings thrown" if -s $ENV{ERR};' \
+--verbose 2>&1 | tee $BISECTIONDIR/examples-07-start-warnings.202612140559.log
+
+good - zero exit from ./perl -Ilib -e system(qq|./perl -we "q{ab} =~ /.{-1,4}/" 2>$ENV{ERR}|); die "See $ENV{ERR} for warnings thrown" if -s $ENV{ERR};
+Runner returned 0 for end revision at bin/bisect.pl line 242.
 
 =cut
 
