@@ -49,17 +49,12 @@ $self->set_runner_defaults();
 
 $self->get_options_and_set_argv();
 
-#my $data = $self->get_data();
 @ARGV                   = @{ $self->get_current_argv() };
-#my @targets             = @{$self->get_targets};
 my %options             = %{$self->get_options};
-my $run_with_our_perl   = $self->get_run_with_our_perl;
+#my $run_with_our_perl   = $self->get_run_with_our_perl;
 my %defines             = %{$self->get_defines};
 my @paths               = @{$self->get_paths};
 
-#my $target              = $data->{target};
-#my $match               = $data->{match};
-#my $aggressive_apple_security = $data->{aggressive_apple_security};
 my $target              = $self->get_target();
 my $match               = $self->get_match();
 my $aggressive_apple_security = $self->get_aggressive_apple_security();
@@ -69,9 +64,7 @@ my $return_value = $self->check_options();
 exit 0 if $options{'check-args'};
 
 die_255("$0: Can't build $target")
-    #if defined $target && !grep {@targets} $target;
     if defined $target && !grep { @{$self->get_targets()} } $target;
-# @targets not needed past this point
 
 foreach my $phase (qw(early late)) {
     next unless $options{"$phase-fixup"};
@@ -466,6 +459,7 @@ if (defined $options{'one-liner'}) {
 if (-f $ARGV[0]) {
     my $fh = open_or_die($ARGV[0]);
     my $line = <$fh>;
+    my $run_with_our_perl = $self->get_run_with_our_perl;
     unshift @ARGV, $1, '-Ilib'
         if $line =~ $run_with_our_perl;
 }
