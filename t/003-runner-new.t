@@ -83,9 +83,13 @@ is(ref $run_with_our_perl, 'Regexp',
 my $defines = $self->get_defines();
 is(ref $defines, 'HASH', "get_defines() returned hash ref");
 my %defines_seen = map { $_ => 1 } keys %{$defines};
-# We'll test for 4 defines set by default (though they may later get different
-# assignments).
-my @defines_expected = qw( usedevel optimize ld libpth );
+
+# We'll test for 3 defines set by default, plus one more on Linux
+# (However, these defines may may later get different assignments).
+
+my @defines_expected = qw( usedevel optimize ld );
+push @defines_expected, 'libpth' if $^O eq 'linux';
+
 for my $d (@defines_expected) {
     ok($defines_seen{$d}, "'$d' is a valid define");
 }
