@@ -490,5 +490,22 @@ sub check_options {
     return 1;
 }
 
+sub get_target {
+    my $self = shift;
+    return $self->{target} // '';
+}
+
+sub get_match {
+    my $self = shift;
+    return $self->{match} // '';
+}
+
+sub get_aggressive_apple_security {
+    my $self = shift;
+    return $self->{aggressive_apple_security} // '';
+}
+
+
+
 1;
 
