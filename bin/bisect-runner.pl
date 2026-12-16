@@ -57,9 +57,10 @@ my $run_with_our_perl   = $self->get_run_with_our_perl;
 my %defines             = %{$self->get_defines};
 my @paths               = @{$self->get_paths};
 
-my $target              = $data->{target};
-my $match               = $data->{match};
-my $aggressive_apple_security = $data->{aggressive_apple_security};
+my $target              = $self->get_target;
+my $match               = $self->get_match;
+my $aggressive_apple_security = $self->get_aggressive_apple_security;
+print STDERR "LLL: <", join '|' => ($target || '', $match || '', $aggressive_apple_security || ''), ">\n";
 
 my $return_value = $self->check_options();
 
