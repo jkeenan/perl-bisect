@@ -49,9 +49,8 @@ $self->set_runner_defaults();
 
 $self->get_options_and_set_argv();
 
-my $data = $self->get_data();
+#my $data = $self->get_data();
 @ARGV                   = @{ $self->get_current_argv() };
-my @targets             = @{$self->get_targets};
 my %options             = %{$self->get_options};
 my $run_with_our_perl   = $self->get_run_with_our_perl;
 my %defines             = %{$self->get_defines};
@@ -60,15 +59,13 @@ my @paths               = @{$self->get_paths};
 my $target              = $self->get_target;
 my $match               = $self->get_match;
 my $aggressive_apple_security = $self->get_aggressive_apple_security;
-print STDERR "LLL: <", join '|' => ($target || '', $match || '', $aggressive_apple_security || ''), ">\n";
 
 my $return_value = $self->check_options();
 
 exit 0 if $options{'check-args'};
 
 die_255("$0: Can't build $target")
-    if defined $target && !grep {@targets} $target;
-# @targets not needed past this point
+    if defined $target && !grep { @{$self->get_targets} } $target;
 
 foreach my $phase (qw(early late)) {
     next unless $options{"$phase-fixup"};
