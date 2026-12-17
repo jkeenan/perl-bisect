@@ -10,10 +10,8 @@ use File::Spec;
 # we're calling '-I${MYLIB}' on the command-line.  That command-line setting
 # does not extend to this program; hence the need for 'use lib' here.
 use lib ("$ENV{HOME}/gitwork/noncore/perl-bisect/lib");
-use Perl5::Bisect::Runner qw(
-    set_runner_defaults
-    getoptions_and_set_argv
-    check_options
+use Perl5::Bisect::Runner;
+use Perl5::Bisect::Runner::Subs qw(
     prepare_one_build
 );
 use Perl5::Bisect::Auxiliary qw(
@@ -45,40 +43,29 @@ use Perl5::Bisect::Patching qw(
 );
 
 
-my $data = set_runner_defaults;
+my $self = Perl5::Bisect::Runner->new();
 
-my (@targets, %options, $run_with_our_perl, %defines, @paths);
+$self->set_runner_defaults();
 
-@targets             = @{$data->{targets}};
-%options             = %{$data->{options}};
-$run_with_our_perl   = $data->{run_with_our_perl};
-%defines             = %{$data->{defines}};
-@paths               = @{$data->{paths}};
+$self->get_options_and_set_argv();
 
-$data = getoptions_and_set_argv(\%options, \%defines);
+#my $data = $self->get_data();
+@ARGV                   = @{ $self->get_current_argv() };
+my %options             = %{$self->get_options};
+my $run_with_our_perl   = $self->get_run_with_our_perl;
+my %defines             = %{$self->get_defines};
+my @paths               = @{$self->get_paths};
 
-@ARGV = @{$data->{argv}};
-%options = %{$data->{options}};
-%defines = %{$data->{defines}};
+my $target              = $self->get_target;
+my $match               = $self->get_match;
+my $aggressive_apple_security = $self->get_aggressive_apple_security;
 
-my ($target, $match, $aggressive_apple_security);
-
-$target = $data->{target};
-$match = $data->{match};
-$aggressive_apple_security = $data->{aggressive_apple_security};
-
-my $return_value = check_options({
-    argv        => [ @ARGV ],
-    match       => $match,
-    options     => \%options,
-    run_with_our_perl   => $run_with_our_perl,
-});
+my $return_value = $self->check_options();
 
 exit 0 if $options{'check-args'};
 
 die_255("$0: Can't build $target")
-    if defined $target && !grep {@targets} $target;
-# @targets not needed past this point
+    if defined $target && !grep { @{$self->get_targets} } $target;
 
 foreach my $phase (qw(early late)) {
     next unless $options{"$phase-fixup"};

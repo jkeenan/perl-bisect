@@ -1,20 +1,10 @@
 package Perl5::Bisect::Runner;
 use 5.14.0;
 use warnings;
+our $VERSION = "0.01";
+use Carp;
 use Cwd;
-use File::Temp qw(tempdir);
 use Getopt::Long qw(:config bundling no_auto_abbrev);
-use Data::Dump qw(dd pp);
-our ( $VERSION, @ISA, @EXPORT_OK );
-$VERSION = "0.01";
-require Exporter;
-@ISA         = qw(Exporter);
-@EXPORT_OK = ( qw|
-    set_runner_defaults
-    getoptions_and_set_argv
-    check_options
-    prepare_one_build
-|);
 use Perl5::Bisect::Auxiliary qw(
     check_shebang
     die_255
@@ -23,9 +13,92 @@ use Perl5::Bisect::Auxiliary qw(
 
 =head1 NAME
 
-Perl5::Bisect::Runner - top level subroutines for bin/bisect-runner.pl
+Perl5::Bisect::Runner - top level methods for bin/bisect-runner.pl
 
-=head1 SUBROUTINES
+=head1 METHODS
+
+=head2 C<new()>
+
+=over 4
+
+=item * Purpose
+
+Perl5::Bisect::Runner constructor.
+
+=item * Arguments
+
+Currently takes only one optional argument: a reference to a hash with one
+key-value pair, C<verbose>, whose value should be set to a Perl-true value if
+verbose output is desired.
+
+    my $self = Perl5::Bisect::Runner->new( { verbose => 1 } );
+
+If that hash-reference is not provided, then C<verbose> will default to a
+Perl-false value.
+
+=item * Return Value
+
+Perl5::Bisect::Runner object.
+
+=item * Comment
+
+Interface likely to change.  Most of the work will be done by subsequent methods.
+
+=back
+
+=cut
+
+sub new {
+    my $class = shift;
+    croak "new() takes only 0 or 1 argument"
+        if scalar(@_) > 1;
+    my $data = {};
+    my $arg = shift;
+    if (defined $arg) {
+        croak "Argument to new() must be hash reference"
+            unless ref($arg) eq 'HASH';
+        croak "Hash reference passed to new() must contain only one element"
+            unless scalar keys %{$arg} == 1;
+        croak "Hash reference passed to new() must contain 'verbose' element"
+            unless exists $arg->{verbose};
+        $data->{verbose} = $arg->{verbose};
+    }
+    else {
+        $data->{verbose} = '';
+    }
+    return bless $data, $class;
+}
+
+=head2 C<get_data()>
+
+=over 4
+
+=item * Purpose
+
+Accessor to the data in the Perl5::Bisect::Runner object.
+
+=item * Arguments
+
+    my $data = $self->get_data();
+
+None.
+
+=item * Return Value
+
+Hash reference.
+
+=item * Comment
+
+Yeah, it's crude and doesn't hide anything.
+
+=back
+
+=cut
+
+sub get_data {
+    my $self = shift;
+    return { %{$self} };
+}
 
 =head2 C<set_runner_defaults()>
 
@@ -33,18 +106,19 @@ Perl5::Bisect::Runner - top level subroutines for bin/bisect-runner.pl
 
 =item * Purpose
 
-Handle what's needed before we call C<Getopt::Long::GetOptions()> to process
+Handle what is needed before we call C<Getopt::Long::GetOptions()> to process
 arguments passed from the bisector to the runner's command-line.
 
 =item * Arguments
 
-    my $data = set_runner_defaults;
+    $self->set_runner_defaults;
 
-None.
+None needed; it's setting default values, in part by reading machine
+characteristics.
 
 =item * Return Value
 
-Reference to a hash with these 4 elements:
+Perl5::Bisect::Runner object:  reference to a hash with these 5 elements:
 
     targets (array ref)
     options (hash ref)
@@ -59,6 +133,8 @@ Reference to a hash with these 4 elements:
 =cut
 
 sub set_runner_defaults {
+    my $self = shift;
+
     my @targets =
         qw(none config.sh config.h miniperl lib/Config.pm Fcntl perl test_prep);
 
@@ -104,18 +180,46 @@ sub set_runner_defaults {
     push @paths, qw(/usr/local/lib /lib /usr/lib)
         unless $linux64;
 
-    my %data = (
+    my %newdata = (
         targets             => \@targets,
         options             => \%options,
         run_with_our_perl   => $run_with_our_perl,
         defines             => \%defines,
         paths               => \@paths,
     );
+    for my $el (keys %newdata) {
+        ${$self}{$el} = $newdata{$el};
+    }
 
-    return \%data;
+    return $self;
 }
 
-=head2 C<sub getoptions_and_set_argv()>
+sub get_targets {
+    my $self = shift;
+    return [ @{$self->{targets}} ] // [];
+}
+
+sub get_options {
+    my $self = shift;
+    return { %{$self->{options}} } // {};
+}
+
+sub get_run_with_our_perl {
+    my $self = shift;
+    return $self->{run_with_our_perl};
+}
+
+sub get_defines {
+    my $self = shift;
+    return { %{$self->{defines}} } // {};
+}
+
+sub get_paths {
+    my $self = shift;
+    return [ @{$self->{paths}} ] // [];
+}
+
+=head2 C<get_options_and_set_argv()>
 
 =over 4
 
@@ -127,7 +231,7 @@ and may re-write C<@ARGV>.
 
 =item * Arguments
 
-    $data = getoptions_and_set_argv(\%options, \%defines);
+    $data = get_options_and_set_argv(\%options, \%defines);
 
 List of two hash references holding the current state of options and current
 state of defines.  Both are values found in the hash ref returned by
@@ -155,8 +259,10 @@ runner.
 
 =cut
 
-sub getoptions_and_set_argv {
-    my ($options, $defines) = @_;
+sub get_options_and_set_argv {
+    my $self = shift;
+    my $options = $self->get_options();
+    my $defines = $self->get_defines();
 
     my $rv = GetOptions(
         $options,
@@ -276,22 +382,25 @@ sub getoptions_and_set_argv {
         @ARGV = ('sh', '-c', "cd t && $aggressive_apple_security./perl TEST " . quotemeta $target);
         $target = 'test_prep';
     }
-    return {
+    my %newdata = (
         argv                        => [ @ARGV ],
         defines                     => $defines,
         options                     => $options,
         target                      => $target,
         match                       => $match,
         aggressive_apple_security   => $aggressive_apple_security,
-    };
+    );
+    for my $el (keys %newdata) {
+        ${$self}{$el} = $newdata{$el};
+    }
+
+    return $self;
 }
 
-=pod
-
-Needs: @ARGV, $match, \%options, $run_with_our_perl,
-
-
-=cut
+sub get_current_argv {
+    my $self = shift;
+    return [ @ARGV ];
+}
 
 =head2 C<check_options()>
 
@@ -331,11 +440,14 @@ Returns true value if all goes well.
 =cut
 
 sub check_options {
-    my $data = shift;
+    my $self = shift;
+    my $options = $self->get_options();
+    my $current_argv = $self->get_current_argv();
+    my $match = $self->{match};
 
-    unless (@{$data->{argv}} || $data->{match} || $data->{options}->{'test-build'}
-            || defined $data->{options}->{'one-liner'} || defined $data->{options}->{module}
-            || defined $data->{options}->{'test-module'}
+    unless (@{$current_argv} || $match || $options->{'test-build'}
+            || defined $options->{'one-liner'} || defined $options->{module}
+            || defined $options->{'test-module'}
     ) {
         usage(
             "none of no \@ARGV, test-build, defined one-line, module, etc.",
@@ -343,88 +455,54 @@ sub check_options {
         );
     }
 
-    if (!$data->{options}->{'one-liner'} && ($data->{options}->{l} || $data->{options}->{w})) {
+    if (!$options->{'one-liner'} && ($options->{l} || $options->{w})) {
        usage(
            "Supplied --l or --w without -e clause or --one-liner",
            255,
        );
     }
 
-    if ($data->{options}->{'no-module-tests'} && $data->{options}->{module}) {
+    if ($options->{'no-module-tests'} && $options->{module}) {
         usage(
             "--module and --no-module-tests are mutually exclusive.",
             255,
         );
     }
 
-    if ($data->{options}->{'no-module-tests'} && $data->{options}->{'test-module'}) {
+    if ($options->{'no-module-tests'} && $options->{'test-module'}) {
         usage(
             "--test-module and --no-module-tests are mutually exclusive.",
             255,
         );
     }
 
-    if ($data->{options}->{module} && $data->{options}->{'test-module'}) {
+    if ($options->{module} && $options->{'test-module'}) {
         usage(
             "--module and --test-module are mutually exclusive.",
             255,
         );
     }
 
-    if ($data->{options}->{'check-shebang'} && @{$data->{argv}} && !$data->{options}->{match}) {
-        check_shebang(${$data->{argv}}[0], $data->{run_with_our_perl});
+    if ($options->{'check-shebang'} && @{$current_argv} && !$options->{match}) {
+        check_shebang($current_argv->[0], $self->get_run_with_our_perl);
     }
 
     return 1;
 }
 
-=head2 C<prepare_one_build()>
+sub get_target {
+    my $self = shift;
+    return $self->get_options->{target};
+}
 
-=over 4
+sub get_match {
+    my $self = shift;
+    return $self->{match};
+}
 
-=item * Purpose
-
-=item * Arguments
-
-=item * Return Value
-
-=item * Comment
-
-=back
-
-=cut
-
-sub prepare_one_build {
-    my ($defines, $options) = @_;
-
-    my @ARGS = '-dEs';
-    foreach my $key (sort keys %{$defines}) {
-        my $val = $defines->{$key};
-        if (ref $val) {
-            push @ARGS, "-D$key=@$val";
-        }
-        elsif (!defined $val) {
-            push @ARGS, "-U$key";
-        }
-        elsif (!length $val) {
-            push @ARGS, "-D$key";
-        }
-        else {
-            $val = "" if $val eq "\0";
-            push @ARGS, "-D$key=$val";
-        }
-    }
-    push @ARGS, map {"-A$_"} @{$options->{A}};
-
-    my $prefix;
-
-    # Testing a module? We need to install perl/cpan modules to a temp dir
-    if ($options->{module} || $options->{'with-module'} || $options->{'test-module'}) {
-      $prefix = tempdir(CLEANUP => 1);
-      push @ARGS, "-Dprefix=$prefix";
-      push @ARGS, "-Uversiononly", "-Dinstallusrbinperl=n";
-    }
-    return (\@ARGS, $prefix);
+sub get_aggressive_apple_security {
+    my $self = shift;
+    return $self->{aggressive_apple_security};
 }
 
 1;

@@ -6,6 +6,7 @@ lib/Perl5/Bisect.pm
 lib/Perl5/Bisect/Auxiliary.pm
 lib/Perl5/Bisect/Patching.pm
 lib/Perl5/Bisect/Runner.pm
+lib/Perl5/Bisect/Runner/Subs.pm
 lib/Perl5/Bisect/Subs.pm
 LICENSE
 Makefile.PL
@@ -17,6 +18,7 @@ src/bisect-runner.pl
 src/bisect.pl
 t/001-load.t
 t/002-new.t
+t/003-runner-new.t
 t/004-force-manifest.t
 t/examples/03-start-segfault.t
 t/examples/04-debugging-crash.t
