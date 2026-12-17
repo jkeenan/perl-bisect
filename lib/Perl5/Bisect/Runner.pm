@@ -231,22 +231,14 @@ and may re-write C<@ARGV>.
 
 =item * Arguments
 
-    $data = get_options_and_set_argv(\%options, \%defines);
+    $self->get_options_and_set_argv();
 
-List of two hash references holding the current state of options and current
-state of defines.  Both are values found in the hash ref returned by
-C<set_runner_defaults()>.
+None needed.  Works from data already present within the Perl5::Bisect::Runner
+object and the current list of command-line arguments and switches.
 
 =item * Return Value
 
-Hash reference with the following elements:
-
-        argv                        array reference
-        defines                     hash reference
-        options                     hash reference
-        target                      string
-        match                       => $match,
-        aggressive_apple_security   string
+Perl5::Bisect::Runner object (now holding more data).
 
 =item * Comment
 
