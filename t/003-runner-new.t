@@ -113,11 +113,11 @@ for my $d (@defines_expected) {
 my $paths = $self->get_paths();
 is(ref $paths, 'ARRAY', "get_paths() returned array ref");
 
-note("get_options_and_set_argv");
+note("process_options_and_set_argv");
 
 =pod
 
-Aspects of get_options_and_set_argv() which we ought to test:
+Aspects of process_options_and_set_argv() which we ought to test:
 
 =over 4
 
