@@ -43,6 +43,8 @@ use Perl5::Bisect::Patching qw(
 );
 
 
+print STDERR "OOO: <", join '|' => @ARGV, ">\n";
+
 my $self = Perl5::Bisect::Runner->new();
 
 $self->set_runner_defaults();

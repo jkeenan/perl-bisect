@@ -8,6 +8,7 @@ use Getopt::Long qw(:config bundling no_auto_abbrev);
 use Perl5::Bisect::Auxiliary qw(
     check_shebang
     die_255
+    skip
     usage
 );
 
