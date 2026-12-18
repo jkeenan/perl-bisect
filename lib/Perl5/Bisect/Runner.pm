@@ -290,6 +290,7 @@ sub process_options_and_set_argv {
     exit 255 unless $rv;
 
     my $target = $options->{target};
+print STDERR "ZZZ0: <$target>\n";
     my $match  = $options->{match};
 
     # El Capitan (OS X 10.11) (and later) strip DYLD_LIBRARY_PATH
@@ -345,6 +346,7 @@ print STDERR "NNN: <", (-f $thisperl) ? "Found perl in t" : "Did NOT find perl i
     # This needs to be done before the next arguments check, as it's populating
     # @ARGV
     if (defined $target && $target =~ /\.t\z/) {
+print STDERR "ZZZ1: <$target>\n";
         # t/TEST doesn't have a reliable way to run the test script under valgrind
         # The $ENV{VALGRIND} code was only added after v5.8.0, and is more
         # geared to logging than to exiting on failure if errors are found.
@@ -374,12 +376,15 @@ print STDERR "NNN: <", (-f $thisperl) ? "Found perl in t" : "Did NOT find perl i
         unless ($target =~ s!\At/!!) {
             $target = "../$target";
         }
+print STDERR "ZZZ2: <$target>\n";
         # AFAICT this is the last place in the runner where we assign to @ARGV
-print STDERR "AFAICT: <", cwd(), ">\n";
-my $thisperl = File::Spec->catfile(cwd(), 't', "${aggressive_apple_security}.", 'perl');
-print STDERR "NNN: <", (-f $thisperl) ? "Found perl in t" : "Did NOT find perl in t", ">\n";
+#print STDERR "AFAICT: <", cwd(), ">\n";
+#my $thisperl = File::Spec->catfile(cwd(), 't', "${aggressive_apple_security}.", 'perl');
+#print STDERR "NNN: <", (-f $thisperl) ? "Found perl in t" : "Did NOT find perl in t", ">\n";
         @ARGV = ('sh', '-c', "cd t && $aggressive_apple_security./perl TEST " . quotemeta $target);
+print STDERR "ZZZ3: <", join '|' => @ARGV, ">\n";
         $target = 'test_prep';
+print STDERR "ZZZ4: <$target>\n";
     }
     my %newdata = (
         argv                        => [ @ARGV ],
