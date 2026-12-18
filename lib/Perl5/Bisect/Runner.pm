@@ -384,7 +384,7 @@ print STDERR "ZZZ2: <$target>\n";
         @ARGV = ('sh', '-c', "cd t && $aggressive_apple_security./perl TEST " . quotemeta $target);
 print STDERR "ZZZ3: <", join '|' => @ARGV, ">\n";
         $self->reset_target('test_prep');
-print STDERR "ZZZ4: <$target>\n";
+print STDERR "ZZZ4: <", $self->get_current_target(), ">\n";
     }
     my %newdata = (
         argv                        => [ @ARGV ],
@@ -506,7 +506,7 @@ sub get_option_target {
 
 sub get_current_target {
     my $self = shift;
-    return $self->get_options->{target};
+    return $self->{target};
 }
 
 sub reset_target {
