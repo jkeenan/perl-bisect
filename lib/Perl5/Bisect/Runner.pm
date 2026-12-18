@@ -290,7 +290,7 @@ sub process_options_and_set_argv {
     exit 255 unless $rv;
 
     my $target = $options->{target};
-print STDERR "ZZZ0: <$target>\n";
+print STDERR "ZZZ0: <", (defined $target ? $target : 'not defined'), ">\n";
     my $match  = $options->{match};
 
     # El Capitan (OS X 10.11) (and later) strip DYLD_LIBRARY_PATH
