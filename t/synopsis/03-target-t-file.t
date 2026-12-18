@@ -36,12 +36,47 @@ So we will substitute a recent porting test failure.
         --start=f759ab8b97ee \
         --end=90ea72c81e20
 
-$ export MYLIB=/home/jkeenan/gitwork/noncore/perl-bisect &&  \
-perl -I$MYLIB/lib bin/bisect.pl \
-        --target=t/porting/readme.t \
-        --start=f759ab8b97ee \
-        --end=90ea72c81e20 \
-2>&1 | tee $P5P_DIR/bisection/bisection-20261129-target-t-file.log
+... which in core gives us this result:
+
+    6f7602e52fb35f8f5c2c5c92b4266f41e41d13d4 is the first bad commit
+    commit 6f7602e52fb35f8f5c2c5c92b4266f41e41d13d4
+    Author: Eric Herman <eric@freesa.org>
+    Date:   Thu Nov 19 11:24:04 2026 +0100
+    
+        Add Porting/compare-perl-install-files
+    
+        Co-authored-by: Philippe Bruhat (BooK) <philippe@bruhat.net>
+    
+     Porting/README.pod                 |   6 +
+     Porting/compare-perl-install-files | 237 +++++++++++++++++++++++++++++++++++++
+     Porting/release_managers_guide.pod |  10 +-
+     3 files changed, 252 insertions(+), 1 deletion(-)
+     create mode 100755 Porting/compare-perl-install-files
+    bisect found first bad commit
+    That took 264 seconds.
+
+Below was working in Perl5::Bisect at one point:
+
+    $ export MYLIB=/home/jkeenan/gitwork/noncore/perl-bisect &&  \
+    perl -I$MYLIB/lib bin/bisect.pl \
+            --target=t/porting/readme.t \
+            --start=f759ab8b97ee \
+            --end=90ea72c81e20 \
+    2>&1 | tee $P5P_DIR/bisection/bisection-20261129-target-t-file.log
+
+But I believe it broke in this commit:
+
+    27514866f4dc9553638eaac0de88fc9172561899 is the first bad commit
+    commit 27514866f4dc9553638eaac0de88fc9172561899
+    Author: James E Keenan <jkeenan@pobox.com>
+    Date:   Wed Dec 16 14:23:41 2026 -0500
+    
+        Add 3 accessors; use them in runner.
+    
+        'target' is found within 'options', not at the top level.
+
+... which has been filed in https://github.com/jkeenan/perl-bisect/issues/11;
+also see BISECTIONDIR/pb-gh-11-target-t-failure-20261217.md.
 
 =cut
 

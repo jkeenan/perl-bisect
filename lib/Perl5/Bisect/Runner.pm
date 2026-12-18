@@ -4,6 +4,7 @@ use warnings;
 our $VERSION = "0.01";
 use Carp;
 use Cwd;
+use File::Spec;
 use Getopt::Long qw(:config bundling no_auto_abbrev);
 use Perl5::Bisect::Auxiliary qw(
     check_shebang
@@ -328,6 +329,8 @@ sub process_options_and_set_argv {
     # been built or not.
 
     if ($options->{validate} && !@ARGV) {
+my $thisperl = File::Spec->catfile(cwd(), 't', "${aggressive_apple_security}.", 'perl');
+print STDERR "NNN: <", (-f $thisperl) ? "Found perl in t" : "Did NOT find perl in t", ">\n";
         @ARGV = ('sh', '-c', "cd t && $aggressive_apple_security./perl TEST base/*.t");
         say 'QQQ: @ARGV if \'validate\' requested: ', join(' ' => @ARGV);
     }
@@ -372,6 +375,9 @@ sub process_options_and_set_argv {
             $target = "../$target";
         }
         # AFAICT this is the last place in the runner where we assign to @ARGV
+print STDERR "AFAICT: <", cwd(), ">\n";
+my $thisperl = File::Spec->catfile(cwd(), 't', "${aggressive_apple_security}.", 'perl');
+print STDERR "NNN: <", (-f $thisperl) ? "Found perl in t" : "Did NOT find perl in t", ">\n";
         @ARGV = ('sh', '-c', "cd t && $aggressive_apple_security./perl TEST " . quotemeta $target);
         $target = 'test_prep';
     }
