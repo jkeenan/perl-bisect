@@ -383,7 +383,7 @@ print STDERR "ZZZ2: <$target>\n";
 #print STDERR "NNN: <", (-f $thisperl) ? "Found perl in t" : "Did NOT find perl in t", ">\n";
         @ARGV = ('sh', '-c', "cd t && $aggressive_apple_security./perl TEST " . quotemeta $target);
 print STDERR "ZZZ3: <", join '|' => @ARGV, ">\n";
-        $self->reset_target = 'test_prep';
+        $self->reset_target('test_prep');
 print STDERR "ZZZ4: <$target>\n";
     }
     my %newdata = (
