@@ -383,14 +383,14 @@ print STDERR "ZZZ2: <$target>\n";
 #print STDERR "NNN: <", (-f $thisperl) ? "Found perl in t" : "Did NOT find perl in t", ">\n";
         @ARGV = ('sh', '-c', "cd t && $aggressive_apple_security./perl TEST " . quotemeta $target);
 print STDERR "ZZZ3: <", join '|' => @ARGV, ">\n";
-        $target = 'test_prep';
+        $self->reset_target = 'test_prep';
 print STDERR "ZZZ4: <$target>\n";
     }
     my %newdata = (
         argv                        => [ @ARGV ],
         defines                     => $defines,
         options                     => $options,
-        target                      => $target,
+        #target                      => $target,
         match                       => $match,
         aggressive_apple_security   => $aggressive_apple_security,
     );
@@ -494,9 +494,25 @@ sub check_options {
     return 1;
 }
 
-sub get_target {
+sub get_option_target {
     my $self = shift;
     return $self->get_options->{target};
+}
+
+#sub get_target {
+#    my $self = shift;
+#    return $self->get_options->{target};
+#}
+
+sub get_current_target {
+    my $self = shift;
+    return $self->get_options->{target};
+}
+
+sub reset_target {
+    my ($self, $newtarget) = @_;
+    $self->{target} = $newtarget;
+    return $self;
 }
 
 sub get_match {
