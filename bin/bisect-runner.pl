@@ -43,27 +43,20 @@ use Perl5::Bisect::Patching qw(
 );
 use Data::Dump qw(dd pp);
 
-print STDERR "OOO: <", join '|' => @ARGV, ">\n";
+#print STDERR "OOO: <", join '|' => @ARGV, ">\n";
 
 my $self = Perl5::Bisect::Runner->new();
 
 $self->set_runner_defaults();
 
 $self->process_options_and_set_argv();
-print STDERR "PPP: state after process_options_and_set_argv\n";
-pp $self;
 
-#my $data = $self->get_data();
 @ARGV                   = @{ $self->get_current_argv() };
 my %options             = %{$self->get_options};
 my $run_with_our_perl   = $self->get_run_with_our_perl;
 my %defines             = %{$self->get_defines};
 my @paths               = @{$self->get_paths};
 
-
-#my $target              = $self->get_target;
-# Above is getting what was stored from options;
-# but in Porting, $target has been assigned a new value in many cases
 my $target              = $self->get_current_target;
 my $match               = $self->get_match;
 my $aggressive_apple_security = $self->get_aggressive_apple_security;
