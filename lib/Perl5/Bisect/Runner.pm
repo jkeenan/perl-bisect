@@ -365,7 +365,7 @@ print STDERR "ZZZ0: <", (defined $target ? $target : 'not defined'), ">\n";
             }
             die_255("$0: Test-case targets can't be combined with an explicit test")
                 if @ARGV;
-    
+
             # Needing this unless is a smell suggesting that this implementation of
             # test-case targets is not really in the right place.
             unless ($options->{'check-args'}) {
@@ -376,7 +376,7 @@ print STDERR "ZZZ0: <", (defined $target ? $target : 'not defined'), ">\n";
                 skip("Test case $target is not a readable file")
                     unless -f $target && -r _;
             }
-    
+
             # t/TEST runs from and takes pathnames relative to t/, so need to strip
             # out a leading t, or add ../ otherwise
             unless ($target =~ s!\At/!!) {
