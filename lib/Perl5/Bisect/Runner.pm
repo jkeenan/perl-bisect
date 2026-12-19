@@ -102,6 +102,11 @@ sub get_data {
     return { %{$self} };
 }
 
+sub get_verbose {
+    my $self = shift;
+    return $self->{verbose} || '';
+}
+
 =head2 C<set_runner_defaults()>
 
 =over 4
@@ -257,6 +262,7 @@ sub process_options_and_set_argv {
     my $self = shift;
     my $options = $self->get_options();
     my $defines = $self->get_defines();
+    my $verbose = $self->get_verbose();
 
     my $rv = GetOptions(
         $options,
@@ -330,10 +336,9 @@ print STDERR "ZZZ0: <", (defined $target ? $target : 'not defined'), ">\n";
     # been built or not.
 
     if ($options->{validate} && !@ARGV) {
-my $thisperl = File::Spec->catfile(cwd(), 't', "${aggressive_apple_security}.", 'perl');
-print STDERR "NNN: <", (-f $thisperl) ? "Found perl in t" : "Did NOT find perl in t", ">\n";
         @ARGV = ('sh', '-c', "cd t && $aggressive_apple_security./perl TEST base/*.t");
-        say 'QQQ: @ARGV if \'validate\' requested: ', join(' ' => @ARGV);
+        say 'QQQ: @ARGV if \'validate\' requested: ', join(' ' => @ARGV)
+            if $verbose;
     }
 
     if ($options->{usage}) {
@@ -348,7 +353,7 @@ print STDERR "NNN: <", (-f $thisperl) ? "Found perl in t" : "Did NOT find perl i
     #if (defined $target && $target =~ /\.t\z/) {
     if (defined $target) {
         if ($target =~ /\.t\z/) {
-print STDERR "ZZZ1: <$target>\n";
+            say "ZZZ1: <$target>" if $verbose;
             # t/TEST doesn't have a reliable way to run the test script under valgrind
             # The $ENV{VALGRIND} code was only added after v5.8.0, and is more
             # geared to logging than to exiting on failure if errors are found.
@@ -378,25 +383,28 @@ print STDERR "ZZZ1: <$target>\n";
             unless ($target =~ s!\At/!!) {
                 $target = "../$target";
             }
-print STDERR "ZZZ2: <$target>\n";
+            if ($verbose) {
+                say "ZZZ2: <$target>";
+                my $thisperl =
+                    File::Spec->catfile(cwd(), 't', "${aggressive_apple_security}.", 'perl');
+                say "NNN: <", (-f $thisperl)
+                    ? "Found perl in t"
+                    : "Did NOT find perl in t", ">\n";
+            }
             # AFAICT this is the last place in the runner where we assign to @ARGV
-#print STDERR "AFAICT: <", cwd(), ">\n";
-#my $thisperl = File::Spec->catfile(cwd(), 't', "${aggressive_apple_security}.", 'perl');
-#print STDERR "NNN: <", (-f $thisperl) ? "Found perl in t" : "Did NOT find perl in t", ">\n";
             @ARGV = ('sh', '-c', "cd t && $aggressive_apple_security./perl TEST " . quotemeta $target);
-print STDERR "ZZZ3: <", join '|' => @ARGV, ">\n";
-            $self->reset_target('test_prep');
-print STDERR "ZZZ4: <", $self->get_current_target(), ">\n";
+            say "ZZZ3: <", join '|' => @ARGV, ">" if $verbose;
+            $self->set_permanent_target('test_prep');
+            say "ZZZ4: <", $self->get_current_target(), ">";
         }
         else {
-            $self->reset_target($target);
+            $self->set_permanent_target($target);
         }
     }
     my %newdata = (
         argv                        => [ @ARGV ],
         defines                     => $defines,
         options                     => $options,
-        #target                      => $target,
         match                       => $match,
         aggressive_apple_security   => $aggressive_apple_security,
     );
@@ -505,17 +513,12 @@ sub get_option_target {
     return $self->get_options->{target};
 }
 
-#sub get_target {
-#    my $self = shift;
-#    return $self->get_options->{target};
-#}
-
 sub get_current_target {
     my $self = shift;
     return $self->{target};
 }
 
-sub reset_target {
+sub set_permanent_target {
     my ($self, $newtarget) = @_;
     $self->{target} = $newtarget;
     return $self;
