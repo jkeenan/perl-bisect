@@ -59,7 +59,9 @@ SKIP: {
     my @switches = (
         '--target'      => 'miniperl',
         '--one-liner'   => 'my $a := 2;',
-        '--end'         => 'v5.10.0',
+        #'--end'         => 'v5.10.0',
+        '--start'       => 'perl-5.005_02',
+        '--end'         => 'perl-5.6.0',
         '--expect-fail',
         '--verbose',
     );
