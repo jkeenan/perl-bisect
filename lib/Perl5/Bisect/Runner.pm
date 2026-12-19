@@ -345,46 +345,52 @@ print STDERR "NNN: <", (-f $thisperl) ? "Found perl in t" : "Did NOT find perl i
 
     # This needs to be done before the next arguments check, as it's populating
     # @ARGV
-    if (defined $target && $target =~ /\.t\z/) {
+    #if (defined $target && $target =~ /\.t\z/) {
+    if (defined $target) {
+        if ($target =~ /\.t\z/) {
 print STDERR "ZZZ1: <$target>\n";
-        # t/TEST doesn't have a reliable way to run the test script under valgrind
-        # The $ENV{VALGRIND} code was only added after v5.8.0, and is more
-        # geared to logging than to exiting on failure if errors are found.
-        # I guess one could fudge things by replacing the symlink t/perl with a
-        # wrapper script which invokes valgrind, but leave doing that until
-        # someone needs it. (If that's you, then patches welcome.)
-        foreach (qw(valgrind match validate test-build one-liner)) {
-            die_255("$0: Test-case targets can't be run with --$_")
-                if $options->{$_};
-        }
-        die_255("$0: Test-case targets can't be combined with an explicit test")
-            if @ARGV;
-
-        # Needing this unless is a smell suggesting that this implementation of
-        # test-case targets is not really in the right place.
-        unless ($options->{'check-args'}) {
-            # The top level sanity tests refuse to start or end a test run at a
-            # revision which skips, hence this test ensures reasonable sanity at
-            # automatically picking a suitable start point for both normal operation
-            # and --expect-fail
-            skip("Test case $target is not a readable file")
-                unless -f $target && -r _;
-        }
-
-        # t/TEST runs from and takes pathnames relative to t/, so need to strip
-        # out a leading t, or add ../ otherwise
-        unless ($target =~ s!\At/!!) {
-            $target = "../$target";
-        }
+            # t/TEST doesn't have a reliable way to run the test script under valgrind
+            # The $ENV{VALGRIND} code was only added after v5.8.0, and is more
+            # geared to logging than to exiting on failure if errors are found.
+            # I guess one could fudge things by replacing the symlink t/perl with a
+            # wrapper script which invokes valgrind, but leave doing that until
+            # someone needs it. (If that's you, then patches welcome.)
+            foreach (qw(valgrind match validate test-build one-liner)) {
+                die_255("$0: Test-case targets can't be run with --$_")
+                    if $options->{$_};
+            }
+            die_255("$0: Test-case targets can't be combined with an explicit test")
+                if @ARGV;
+    
+            # Needing this unless is a smell suggesting that this implementation of
+            # test-case targets is not really in the right place.
+            unless ($options->{'check-args'}) {
+                # The top level sanity tests refuse to start or end a test run at a
+                # revision which skips, hence this test ensures reasonable sanity at
+                # automatically picking a suitable start point for both normal operation
+                # and --expect-fail
+                skip("Test case $target is not a readable file")
+                    unless -f $target && -r _;
+            }
+    
+            # t/TEST runs from and takes pathnames relative to t/, so need to strip
+            # out a leading t, or add ../ otherwise
+            unless ($target =~ s!\At/!!) {
+                $target = "../$target";
+            }
 print STDERR "ZZZ2: <$target>\n";
-        # AFAICT this is the last place in the runner where we assign to @ARGV
+            # AFAICT this is the last place in the runner where we assign to @ARGV
 #print STDERR "AFAICT: <", cwd(), ">\n";
 #my $thisperl = File::Spec->catfile(cwd(), 't', "${aggressive_apple_security}.", 'perl');
 #print STDERR "NNN: <", (-f $thisperl) ? "Found perl in t" : "Did NOT find perl in t", ">\n";
-        @ARGV = ('sh', '-c', "cd t && $aggressive_apple_security./perl TEST " . quotemeta $target);
+            @ARGV = ('sh', '-c', "cd t && $aggressive_apple_security./perl TEST " . quotemeta $target);
 print STDERR "ZZZ3: <", join '|' => @ARGV, ">\n";
-        $self->reset_target('test_prep');
+            $self->reset_target('test_prep');
 print STDERR "ZZZ4: <", $self->get_current_target(), ">\n";
+        }
+        else {
+            $self->reset_target($target);
+        }
     }
     my %newdata = (
         argv                        => [ @ARGV ],
