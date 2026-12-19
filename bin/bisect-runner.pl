@@ -41,7 +41,7 @@ use Perl5::Bisect::Patching qw(
     patch_Configure
     patch_C
 );
-
+use Data::Dump qw(dd pp);
 
 print STDERR "OOO: <", join '|' => @ARGV, ">\n";
 
@@ -50,6 +50,8 @@ my $self = Perl5::Bisect::Runner->new();
 $self->set_runner_defaults();
 
 $self->process_options_and_set_argv();
+print STDERR "PPP: state after process_options_and_set_argv\n";
+pp $self;
 
 #my $data = $self->get_data();
 @ARGV                   = @{ $self->get_current_argv() };
