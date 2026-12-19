@@ -296,6 +296,8 @@ system "git bisect bad $end" and die;
 
 # And now get git bisect to do the hard work:
 say 'RUNNER INVOCATION #7' if $verbose;
+my $cmd = join ' ' => ('git', 'bisect', 'run', $^X, $brunner, @ARGV);
+say "GGG: 7th invocation command: <$cmd>" if $verbose;
 system 'git', 'bisect', 'run', $^X, $brunner, @ARGV and die;
 
 END {
