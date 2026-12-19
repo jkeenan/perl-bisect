@@ -350,7 +350,6 @@ print STDERR "ZZZ0: <", (defined $target ? $target : 'not defined'), ">\n";
 
     # This needs to be done before the next arguments check, as it's populating
     # @ARGV
-    #if (defined $target && $target =~ /\.t\z/) {
     if (defined $target) {
         if ($target =~ /\.t\z/) {
             say "ZZZ1: <$target>" if $verbose;
@@ -394,11 +393,30 @@ print STDERR "ZZZ0: <", (defined $target ? $target : 'not defined'), ">\n";
             # AFAICT this is the last place in the runner where we assign to @ARGV
             @ARGV = ('sh', '-c', "cd t && $aggressive_apple_security./perl TEST " . quotemeta $target);
             say "ZZZ3: <", join '|' => @ARGV, ">" if $verbose;
+
+            # Note that while up until now '$target' has been holding what was
+            # provided to the '--target' option on the command-line -- which,
+            # inside this block, means it was somthing like
+            # 't/porting/readme.t' -- we've now shoved that value back out to
+            # @ARGV and wish to have 'target' be a more traditional Perl 5
+            # 'make' target.
+
             $self->set_permanent_target('test_prep');
-            say "ZZZ4: <", $self->get_current_target(), ">";
+            say "ZZZ4: <", $self->get_current_target(), ">"
+                if $verbose;
         }
         else {
+
+            # A value was provided for the '--target' option but that is not
+            # the name of a test file -- which means it's something like
+            # 'minitest'.  To use it in later method calls, we want to purge
+            # it of its "optional" overtones and store it in a place in the
+            # object from which it can later be accessed by
+            # $self->get_current_target().
+
             $self->set_permanent_target($target);
+            say "ZZZ5: <", $self->get_current_target(), ">"
+                if $verbose;
         }
     }
     my %newdata = (
