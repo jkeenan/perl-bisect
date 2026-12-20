@@ -102,6 +102,11 @@ sub get_data {
     return { %{$self} };
 }
 
+sub get_verbose {
+    my $self = shift;
+    return $self->{verbose} || '';
+}
+
 =head2 C<set_runner_defaults()>
 
 =over 4
@@ -257,6 +262,7 @@ sub process_options_and_set_argv {
     my $self = shift;
     my $options = $self->get_options();
     my $defines = $self->get_defines();
+    my $verbose = $self->get_verbose();
 
     my $rv = GetOptions(
         $options,
@@ -290,6 +296,7 @@ sub process_options_and_set_argv {
     exit 255 unless $rv;
 
     my $target = $options->{target};
+print STDERR "ZZZ0: <", (defined $target ? $target : 'not defined'), ">\n";
     my $match  = $options->{match};
 
     # El Capitan (OS X 10.11) (and later) strip DYLD_LIBRARY_PATH
@@ -329,10 +336,9 @@ sub process_options_and_set_argv {
     # been built or not.
 
     if ($options->{validate} && !@ARGV) {
-my $thisperl = File::Spec->catfile(cwd(), 't', "${aggressive_apple_security}.", 'perl');
-print STDERR "NNN: <", (-f $thisperl) ? "Found perl in t" : "Did NOT find perl in t", ">\n";
         @ARGV = ('sh', '-c', "cd t && $aggressive_apple_security./perl TEST base/*.t");
-        say 'QQQ: @ARGV if \'validate\' requested: ', join(' ' => @ARGV);
+        say 'QQQ: @ARGV if \'validate\' requested: ', join(' ' => @ARGV)
+            if $verbose;
     }
 
     if ($options->{usage}) {
@@ -344,48 +350,79 @@ print STDERR "NNN: <", (-f $thisperl) ? "Found perl in t" : "Did NOT find perl i
 
     # This needs to be done before the next arguments check, as it's populating
     # @ARGV
-    if (defined $target && $target =~ /\.t\z/) {
-        # t/TEST doesn't have a reliable way to run the test script under valgrind
-        # The $ENV{VALGRIND} code was only added after v5.8.0, and is more
-        # geared to logging than to exiting on failure if errors are found.
-        # I guess one could fudge things by replacing the symlink t/perl with a
-        # wrapper script which invokes valgrind, but leave doing that until
-        # someone needs it. (If that's you, then patches welcome.)
-        foreach (qw(valgrind match validate test-build one-liner)) {
-            die_255("$0: Test-case targets can't be run with --$_")
-                if $options->{$_};
-        }
-        die_255("$0: Test-case targets can't be combined with an explicit test")
-            if @ARGV;
+    if (defined $target) {
+        if ($target =~ /\.t\z/) {
+            say "ZZZ1: <$target>" if $verbose;
+            # t/TEST doesn't have a reliable way to run the test script under valgrind
+            # The $ENV{VALGRIND} code was only added after v5.8.0, and is more
+            # geared to logging than to exiting on failure if errors are found.
+            # I guess one could fudge things by replacing the symlink t/perl with a
+            # wrapper script which invokes valgrind, but leave doing that until
+            # someone needs it. (If that's you, then patches welcome.)
+            foreach (qw(valgrind match validate test-build one-liner)) {
+                die_255("$0: Test-case targets can't be run with --$_")
+                    if $options->{$_};
+            }
+            die_255("$0: Test-case targets can't be combined with an explicit test")
+                if @ARGV;
 
-        # Needing this unless is a smell suggesting that this implementation of
-        # test-case targets is not really in the right place.
-        unless ($options->{'check-args'}) {
-            # The top level sanity tests refuse to start or end a test run at a
-            # revision which skips, hence this test ensures reasonable sanity at
-            # automatically picking a suitable start point for both normal operation
-            # and --expect-fail
-            skip("Test case $target is not a readable file")
-                unless -f $target && -r _;
-        }
+            # Needing this unless is a smell suggesting that this implementation of
+            # test-case targets is not really in the right place.
+            unless ($options->{'check-args'}) {
+                # The top level sanity tests refuse to start or end a test run at a
+                # revision which skips, hence this test ensures reasonable sanity at
+                # automatically picking a suitable start point for both normal operation
+                # and --expect-fail
+                skip("Test case $target is not a readable file")
+                    unless -f $target && -r _;
+            }
 
-        # t/TEST runs from and takes pathnames relative to t/, so need to strip
-        # out a leading t, or add ../ otherwise
-        unless ($target =~ s!\At/!!) {
-            $target = "../$target";
+            # t/TEST runs from and takes pathnames relative to t/, so need to strip
+            # out a leading t, or add ../ otherwise
+            unless ($target =~ s!\At/!!) {
+                $target = "../$target";
+            }
+            if ($verbose) {
+                say "ZZZ2: <$target>";
+                my $thisperl =
+                    File::Spec->catfile(cwd(), 't', "${aggressive_apple_security}.", 'perl');
+                say "NNN: <", (-f $thisperl)
+                    ? "Found perl in t"
+                    : "Did NOT find perl in t", ">\n";
+            }
+            # AFAICT this is the last place in the runner where we assign to @ARGV
+            @ARGV = ('sh', '-c', "cd t && $aggressive_apple_security./perl TEST " . quotemeta $target);
+            say "ZZZ3: <", join '|' => @ARGV, ">" if $verbose;
+
+            # Note that while up until now '$target' has been holding what was
+            # provided to the '--target' option on the command-line -- which,
+            # inside this block, means it was somthing like
+            # 't/porting/readme.t' -- we've now shoved that value back out to
+            # @ARGV and wish to have 'target' be a more traditional Perl 5
+            # 'make' target.
+
+            $self->set_permanent_target('test_prep');
+            say "ZZZ4: <", $self->get_current_target(), ">"
+                if $verbose;
         }
-        # AFAICT this is the last place in the runner where we assign to @ARGV
-print STDERR "AFAICT: <", cwd(), ">\n";
-my $thisperl = File::Spec->catfile(cwd(), 't', "${aggressive_apple_security}.", 'perl');
-print STDERR "NNN: <", (-f $thisperl) ? "Found perl in t" : "Did NOT find perl in t", ">\n";
-        @ARGV = ('sh', '-c', "cd t && $aggressive_apple_security./perl TEST " . quotemeta $target);
-        $target = 'test_prep';
+        else {
+
+            # A value was provided for the '--target' option but that is not
+            # the name of a test file -- which means it's something like
+            # 'minitest'.  To use it in later method calls, we want to purge
+            # it of its "optional" overtones and store it in a place in the
+            # object from which it can later be accessed by
+            # $self->get_current_target().
+
+            $self->set_permanent_target($target);
+            say "ZZZ5: <", $self->get_current_target(), ">"
+                if $verbose;
+        }
     }
     my %newdata = (
         argv                        => [ @ARGV ],
         defines                     => $defines,
         options                     => $options,
-        target                      => $target,
         match                       => $match,
         aggressive_apple_security   => $aggressive_apple_security,
     );
@@ -489,9 +526,20 @@ sub check_options {
     return 1;
 }
 
-sub get_target {
+sub get_option_target {
     my $self = shift;
     return $self->get_options->{target};
+}
+
+sub get_current_target {
+    my $self = shift;
+    return $self->{target};
+}
+
+sub set_permanent_target {
+    my ($self, $newtarget) = @_;
+    $self->{target} = $newtarget;
+    return $self;
 }
 
 sub get_match {

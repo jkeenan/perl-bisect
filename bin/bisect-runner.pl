@@ -55,7 +55,7 @@ my $run_with_our_perl   = $self->get_run_with_our_perl;
 my %defines             = %{$self->get_defines};
 my @paths               = @{$self->get_paths};
 
-my $target              = $self->get_target;
+my $target              = $self->get_current_target;
 my $match               = $self->get_match;
 my $aggressive_apple_security = $self->get_aggressive_apple_security;
 
