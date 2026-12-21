@@ -125,15 +125,17 @@ characteristics.
 
 =item * Return Value
 
-Perl5::Bisect::Runner object:  reference to a hash with these 5 elements:
-
-    targets (array ref)
-    options (hash ref)
-    run_with_our_perl (compiled regex)
-    defines (hash ref)
-    paths (array ref)
+Perl5::Bisect::Runner object.
 
 =item * Comment
+
+5 accessor methods become available once C<set_runner_defaults()> has run:
+
+    C<get_targets()>
+    C<get_options()>
+    C<get_run_with_our_perl()>
+    C<get_defines()>
+    C<get_paths()>
 
 =back
 
@@ -201,25 +203,145 @@ sub set_runner_defaults {
     return $self;
 }
 
+
+=head2 C<get_targets()>
+
+=over 4
+
+=item * Purpose
+
+Provides access to a list of (mostly) F<make> targets with which the runner
+can build various flavors of F<perl>.
+
+=item * Arguments
+
+None.
+
+=item * Return Value
+
+Array reference.
+
+=item * Comment
+
+=back
+
+=cut
+
 sub get_targets {
     my $self = shift;
     return [ @{$self->{targets}} ] // [];
 }
+
+=head2 C<get_options()>
+
+=over 4
+
+=item * Purpose
+
+Provide access to the current values of the options requested on the
+command-line and then further processed by C<set_runner_defaults()>.
+
+=item * Arguments
+
+None.
+
+=item * Return Value
+
+Hash reference.
+
+=item * Comment
+
+=back
+
+=cut
 
 sub get_options {
     my $self = shift;
     return { %{$self->{options}} } // {};
 }
 
+=head2 C<get_run_with_our_perl()>
+
+=over 4
+
+=item * Purpose
+
+Access the pattern against which we test the shebang line found in files which
+Perl5::Bisect is processing.
+
+We accept C<#!./miniperl> and C<#!./perl>.
+
+We do not accept <#!miniperl> and <#!perl> as their intent is ambiguous.
+
+=item * Arguments
+
+None.
+
+=item * Return Value
+
+Compiled regular expression.
+
+=item * Comment
+
+=back
+
+=cut
+
 sub get_run_with_our_perl {
     my $self = shift;
     return $self->{run_with_our_perl};
 }
 
+=head2 C<get_defines()>
+
+=over 4
+
+=item * Purpose
+
+Provide access to a list of key-value pairs which will be provided to
+F<./Configure> as it builds F<perl> on each commit visited during bisection.
+
+=item * Arguments
+
+None.
+
+=item * Return Value
+
+Hash reference.
+
+=item * Comment
+
+=back
+
+=cut
+
 sub get_defines {
     my $self = shift;
     return { %{$self->{defines}} } // {};
 }
+
+=head2 C<get_paths()>
+
+=over 4
+
+=item * Purpose
+
+Provide access to an C<@INC>-like list of paths which Perl5::Bisect will use
+internally.
+
+=item * Arguments
+
+None.
+
+=item * Return Value
+
+Array reference.
+
+=item * Comment
+
+=back
+
+=cut
 
 sub get_paths {
     my $self = shift;

@@ -1,13 +1,13 @@
 # t/004-set_runner_defaults.t
-use strict;
+use 5.14.0;
 use warnings;
 use Perl5::Bisect::Runner;
 use Test::More;
-use Data::Dump qw(dd pp);
+#use Data::Dump qw(dd pp);
 
 =pod
 
-Tests of set_runner_defaults() and associated accessor methods.
+Tests of C<set_runner_defaults()> and associated accessor methods.
 
 =cut
 
@@ -18,17 +18,16 @@ my $data;
 $self = Perl5::Bisect::Runner->new();
 isa_ok($self, $class);
 ok(! $self->{verbose}, "Verbose output not requested");
-$data = $self->get_data;
 
 $self = Perl5::Bisect::Runner->new( { verbose => 'true' } );
 isa_ok($self, $class);
 ok($self->{verbose}, "Verbose output requested");
-$data = $self->get_data;
 
 note("set_runner_defaults() and sequelae");
 
-$self->set_runner_defaults();
-$data = $self->get_data;
+my $rv = $self->set_runner_defaults();
+is(ref $rv, 'Perl5::Bisect::Runner',
+    "set_runner_defaults() returned Perl5::Bisect::Runner argument");
 
 =pod
 
@@ -78,8 +77,8 @@ my $defines = $self->get_defines();
 is(ref $defines, 'HASH', "get_defines() returned hash ref");
 my %defines_seen = map { $_ => 1 } keys %{$defines};
 
-# We'll test for 3 defines set by default, plus one more on Linux
-# (However, these defines may may later get different assignments).
+# We'll test for 3 defines set by default, plus one more on Linux (However,
+# note that these defines may may later get different assignments).
 
 my @defines_expected = qw( usedevel optimize ld );
 push @defines_expected, 'libpth' if $^O eq 'linux';
