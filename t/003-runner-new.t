@@ -41,15 +41,24 @@ note("new(): error conditions");
         "Got expection: ");
 }
 
+{
+    eval {
+        $self = Perl5::Bisect::Runner->new( { verbose => 'true' }, { alpha => 'beta' } );
+    };
+    like($@, qr/\Qnew() takes only 0 or 1 argument\E/,
+        "new() takes at most 1 argument");
+}
+
 $self = Perl5::Bisect::Runner->new();
 isa_ok($self, $class);
-ok(! $self->{verbose}, "Verbose output not requested");
+ok(! $self->get_verbose(), "Verbose output not requested");
 $data = $self->get_data;
 
 $self = Perl5::Bisect::Runner->new( { verbose => 'true' } );
 isa_ok($self, $class);
-ok($self->{verbose}, "Verbose output requested");
+ok($self->get_verbose(), "Verbose output requested");
 $data = $self->get_data;
+
 
 done_testing();
 

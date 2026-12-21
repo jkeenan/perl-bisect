@@ -229,7 +229,12 @@ Array reference.
 
 sub get_targets {
     my $self = shift;
-    return [ @{$self->{targets}} ] // [];
+    if (! defined $self->{targets}) {
+        carp "Value of 'targets' not yet determined; have you run set_runner_defaults()?";
+    }
+    else {
+        return [ @{$self->{targets}} ];
+    }
 }
 
 =head2 C<get_options()>
@@ -257,7 +262,12 @@ Hash reference.
 
 sub get_options {
     my $self = shift;
-    return { %{$self->{options}} } // {};
+    if (! defined $self->{options}) {
+        carp "Value of 'options' not yet determined; have you run set_runner_defaults()?";
+    }
+    else {
+        return { %{$self->{options}} };
+    }
 }
 
 =head2 C<get_run_with_our_perl()>
@@ -279,7 +289,7 @@ None.
 
 =item * Return Value
 
-Compiled regular expression.
+Compiled regular expression upon success; Perl-false value otherwise.
 
 =item * Comment
 
@@ -289,7 +299,12 @@ Compiled regular expression.
 
 sub get_run_with_our_perl {
     my $self = shift;
-    return $self->{run_with_our_perl};
+    if (! defined $self->{run_with_our_perl}) {
+        carp "Value of 'run_with_our_perl' not yet determined; have you run set_runner_defaults()?";
+    }
+    else {
+        return $self->{run_with_our_perl};
+    }
 }
 
 =head2 C<get_defines()>
@@ -317,7 +332,12 @@ Hash reference.
 
 sub get_defines {
     my $self = shift;
-    return { %{$self->{defines}} } // {};
+    if (! defined $self->{defines}) {
+        carp "Value of 'defines' not yet determined; have you run set_runner_defaults()?";
+    }
+    else {
+        return { %{$self->{defines}} };
+    }
 }
 
 =head2 C<get_paths()>
@@ -345,7 +365,12 @@ Array reference.
 
 sub get_paths {
     my $self = shift;
-    return [ @{$self->{paths}} ] // [];
+    if (! defined $self->{paths}) {
+        carp "Value of 'paths' not yet determined; have you run set_runner_defaults()?";
+    }
+    else {
+        return [ @{$self->{paths}} ];
+    }
 }
 
 =head2 C<process_options_and_set_argv()>
