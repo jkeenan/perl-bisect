@@ -94,7 +94,8 @@ sub usage {
 C<croak_255()> prints a message on C<STDERR>, then cause F<git bisect> to
 C<exit> with a value of C<255>.
 
-C<die_255()> is simply a wrapper around C<croak_255()>, but is the way this functionality is coded in F<bin/bisect.pl> and F<bin/bisect-runner.pl>.
+C<die_255()> is simply a wrapper around C<croak_255()>, but is the way this
+functionality is coded in F<bin/bisect.pl> and F<bin/bisect-runner.pl>.
 
 =item * Arguments
 
