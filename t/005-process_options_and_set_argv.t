@@ -160,6 +160,30 @@ note("'--target' without verbose output");
         "Verbose output not requested, so no such output from process_options_and_set_argv()");
 }
 
+{
+    local @ARGV = ( '--target=t/porting/readme.t' );
+    $self = Perl5::Bisect::Runner->new();
+    isa_ok($self, $class);
+    ok(! $self->{verbose}, "Verbose output not requested");
+    $rv = $self->set_runner_defaults();
+    is(ref $rv, 'Perl5::Bisect::Runner',
+        "set_runner_defaults() returned Perl5::Bisect::Runner argument");
+
+    TODO: {
+        my $reason = "Must determine how to get to Perl 5 repository";
+        todo_skip($reason, 2);
+        $stdout = capture_stdout {
+            $rv = $self->process_options_and_set_argv();
+        };
+        is(ref $rv, 'Perl5::Bisect::Runner',
+            "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
+        ok(! $stdout,
+            "Verbose output not requested, so no such output from process_options_and_set_argv()");
+        # dd [ $self->get_current_argv() ];
+        # dd [ $self->get_current_target() ];
+    }
+}
+
 note("'--target' with verbose output");
 
 {
