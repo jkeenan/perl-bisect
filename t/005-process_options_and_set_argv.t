@@ -31,7 +31,9 @@ we get verbose output? I<COMPLETED Dec 22>
 =item *
 
 If C<--validate> on command-line and currently no other command-line args, did
-we run the tests in t/base/*.t?  I<PROBABLY MISSPECIFIED Dec 22; need to run bisector>
+we run the tests in t/base/*.t?  I<MISSPECIFIED Dec 22: this is performed in
+the bisector; see also t/switches/validate.t and
+Perl5::Bisect::Subs::validate()>
 
 =item *
 
@@ -263,5 +265,24 @@ note('--usage');
     }
 }
 
+note('aggressive_apple_security');
+
+SKIP: {
+    skip "Not on Darwin", 4 unless $^O eq 'darwin';
+
+    $self = Perl5::Bisect::Runner->new();
+    isa_ok($self, $class);
+    ok(! $self->{verbose}, "Verbose output not requested");
+    $rv = $self->set_runner_defaults();
+    is(ref $rv, 'Perl5::Bisect::Runner',
+        "set_runner_defaults() returned Perl5::Bisect::Runner argument");
+
+    $rv = $self->process_options_and_set_argv();
+    is(ref $rv, 'Perl5::Bisect::Runner',
+        "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
+    my $agg = $self->get_aggressive_apple_security();
+    like($agg, qr/^DYLD_LIBRARY_PATH/,
+        "Got plausible value for 'aggressive Apple security' on Darwin");
+}
 
 done_testing();
