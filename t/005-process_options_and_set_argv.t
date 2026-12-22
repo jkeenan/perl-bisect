@@ -1,4 +1,4 @@
-# t/005-process_options_and_set_argv.t
+# t/005-process_options_set_argv.t
 use strict;
 use warnings;
 use Perl5::Bisect::Runner;
@@ -15,9 +15,9 @@ use Data::Dump qw(dd pp);
 
 =pod
 
-Tests of C<process_options_and_set_argv()> and associated accessor methods.
+Tests of C<process_options_set_argv()> and associated accessor methods.
 
-Aspects of process_options_and_set_argv() which we ought to test:
+Aspects of process_options_set_argv() which we ought to test:
 
 =over 4
 
@@ -90,7 +90,7 @@ my $self;
 my $class = 'Perl5::Bisect::Runner';
 my ($data, $rv, $stdout);
 
-note("process_options_and_set_argv");
+note("process_options_set_argv");
 
 {
     $self = Perl5::Bisect::Runner->new();
@@ -101,12 +101,12 @@ note("process_options_and_set_argv");
         "set_runner_defaults() returned Perl5::Bisect::Runner argument");
 
     $stdout = capture_stdout {
-        $rv = $self->process_options_and_set_argv();
+        $rv = $self->process_options_set_argv();
     };
     is(ref $rv, 'Perl5::Bisect::Runner',
-        "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
+        "process_options_set_argv() returned Perl5::Bisect::Runner argument");
     ok(! $stdout,
-        "Verbose output not requested, so no such output from process_options_and_set_argv()");
+        "Verbose output not requested, so no such output from process_options_set_argv()");
 }
 
 {
@@ -118,12 +118,12 @@ note("process_options_and_set_argv");
         "set_runner_defaults() returned Perl5::Bisect::Runner argument");
 
     $stdout = capture_stdout {
-        $rv = $self->process_options_and_set_argv();
+        $rv = $self->process_options_set_argv();
     };
     is(ref $rv, 'Perl5::Bisect::Runner',
-        "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
+        "process_options_set_argv() returned Perl5::Bisect::Runner argument");
     ok($stdout,
-        "Verbose output requested and captured from process_options_and_set_argv()");
+        "Verbose output requested and captured from process_options_set_argv()");
     like($stdout, qr/ZZZ0:/, "Got expected verbose output");
     like($stdout, qr/not defined/,
         "Got expected verbose output, as no 'target' was passed to new()");
@@ -141,12 +141,12 @@ note("'--target' without verbose output");
         "set_runner_defaults() returned Perl5::Bisect::Runner argument");
 
     $stdout = capture_stdout {
-        $rv = $self->process_options_and_set_argv();
+        $rv = $self->process_options_set_argv();
     };
     is(ref $rv, 'Perl5::Bisect::Runner',
-        "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
+        "process_options_set_argv() returned Perl5::Bisect::Runner argument");
     ok(! $stdout,
-        "Verbose output not requested, so no such output from process_options_and_set_argv()");
+        "Verbose output not requested, so no such output from process_options_set_argv()");
 }
 
 {
@@ -159,12 +159,12 @@ note("'--target' without verbose output");
         "set_runner_defaults() returned Perl5::Bisect::Runner argument");
 
     $stdout = capture_stdout {
-        $rv = $self->process_options_and_set_argv();
+        $rv = $self->process_options_set_argv();
     };
     is(ref $rv, 'Perl5::Bisect::Runner',
-        "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
+        "process_options_set_argv() returned Perl5::Bisect::Runner argument");
     ok(! $stdout,
-        "Verbose output not requested, so no such output from process_options_and_set_argv()");
+        "Verbose output not requested, so no such output from process_options_set_argv()");
 }
 
 {
@@ -182,12 +182,12 @@ note("'--target' without verbose output");
     chdir_to_repository();
 
     $stdout = capture_stdout {
-        $rv = $self->process_options_and_set_argv();
+        $rv = $self->process_options_set_argv();
     };
     is(ref $rv, 'Perl5::Bisect::Runner',
-        "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
+        "process_options_set_argv() returned Perl5::Bisect::Runner argument");
     ok(! $stdout,
-        "Verbose output not requested, so no such output from process_options_and_set_argv()");
+        "Verbose output not requested, so no such output from process_options_set_argv()");
     my $current_argv = $self->get_current_argv();
     is(ref $current_argv, 'ARRAY', "get_current_argv() returned array ref");
     is_deeply(
@@ -213,12 +213,12 @@ note("'--target' with verbose output");
         "set_runner_defaults() returned Perl5::Bisect::Runner argument");
 
     $stdout = capture_stdout {
-        $rv = $self->process_options_and_set_argv();
+        $rv = $self->process_options_set_argv();
     };
     is(ref $rv, 'Perl5::Bisect::Runner',
-        "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
+        "process_options_set_argv() returned Perl5::Bisect::Runner argument");
     ok($stdout,
-        "Verbose output requested and captured from process_options_and_set_argv()");
+        "Verbose output requested and captured from process_options_set_argv()");
     # Refine tests for content of $stdout to reflect multiple lines captured
     like($stdout, qr/ZZZ0:/, "Got expected verbose output");
     like($stdout, qr/ZZZ5:/, "Got expected verbose output");
@@ -237,12 +237,12 @@ note("'--target' with verbose output");
         "set_runner_defaults() returned Perl5::Bisect::Runner argument");
 
     $stdout = capture_stdout {
-        $rv = $self->process_options_and_set_argv();
+        $rv = $self->process_options_set_argv();
     };
     is(ref $rv, 'Perl5::Bisect::Runner',
-        "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
+        "process_options_set_argv() returned Perl5::Bisect::Runner argument");
     ok($stdout,
-        "Verbose output requested and captured from process_options_and_set_argv()");
+        "Verbose output requested and captured from process_options_set_argv()");
     # Refine tests for content of $stdout to reflect multiple lines captured
     like($stdout, qr/ZZZ0:/, "Got expected verbose output");
     like($stdout, qr/ZZZ5:/, "Got expected verbose output");
@@ -266,12 +266,12 @@ note("'--target' with verbose output");
     chdir_to_repository();
 
     $stdout = capture_stdout {
-        $rv = $self->process_options_and_set_argv();
+        $rv = $self->process_options_set_argv();
     };
     is(ref $rv, 'Perl5::Bisect::Runner',
-        "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
+        "process_options_set_argv() returned Perl5::Bisect::Runner argument");
     ok($stdout,
-        "Verbose output requested and captured from process_options_and_set_argv()");
+        "Verbose output requested and captured from process_options_set_argv()");
     # Refine tests for content of $stdout to reflect multiple lines captured
     like($stdout, qr/ZZZ1:/, "Got expected verbose output");
     like($stdout, qr/ZZZ2:/, "Got expected verbose output");
@@ -304,12 +304,12 @@ note('--validate');
         "set_runner_defaults() returned Perl5::Bisect::Runner argument");
 
     $stdout = capture_stdout {
-        $rv = $self->process_options_and_set_argv();
+        $rv = $self->process_options_set_argv();
     };
     is(ref $rv, 'Perl5::Bisect::Runner',
-        "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
+        "process_options_set_argv() returned Perl5::Bisect::Runner argument");
     ok(! $stdout,
-        "Verbose output not requested, so no such output from process_options_and_set_argv()");
+        "Verbose output not requested, so no such output from process_options_set_argv()");
     my $current_argv = $self->get_current_argv();
     is(ref $current_argv, 'ARRAY', "get_current_argv() returned array ref");
     SKIP: {
@@ -333,12 +333,12 @@ note('--validate');
         "set_runner_defaults() returned Perl5::Bisect::Runner argument");
 
     $stdout = capture_stdout {
-        $rv = $self->process_options_and_set_argv();
+        $rv = $self->process_options_set_argv();
     };
     is(ref $rv, 'Perl5::Bisect::Runner',
-        "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
+        "process_options_set_argv() returned Perl5::Bisect::Runner argument");
     ok($stdout,
-        "Verbose output requested and captured from process_options_and_set_argv()");
+        "Verbose output requested and captured from process_options_set_argv()");
     # Refine tests for content of $stdout to reflect multiple lines captured
     like($stdout, qr/QQQ:/, "Got expected verbose output");
     my $current_argv = $self->get_current_argv();
@@ -370,12 +370,12 @@ note('--usage');
         $reason .= "(PB GH #15)";
         todo_skip($reason, 2);
         $stdout = capture_stdout {
-            $rv = $self->process_options_and_set_argv();
+            $rv = $self->process_options_set_argv();
         };
         is(ref $rv, 'Perl5::Bisect::Runner',
-            "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
+            "process_options_set_argv() returned Perl5::Bisect::Runner argument");
         ok(! $stdout,
-            "Verbose output not requested, so no such output from process_options_and_set_argv()");
+            "Verbose output not requested, so no such output from process_options_set_argv()");
     }
 }
 
@@ -391,9 +391,9 @@ SKIP: {
     is(ref $rv, 'Perl5::Bisect::Runner',
         "set_runner_defaults() returned Perl5::Bisect::Runner argument");
 
-    $rv = $self->process_options_and_set_argv();
+    $rv = $self->process_options_set_argv();
     is(ref $rv, 'Perl5::Bisect::Runner',
-        "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
+        "process_options_set_argv() returned Perl5::Bisect::Runner argument");
     my $agg = $self->get_aggressive_apple_security();
     like($agg, qr/^DYLD_LIBRARY_PATH/,
         "Got plausible value for 'aggressive Apple security' on Darwin");

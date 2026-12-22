@@ -47,7 +47,7 @@ my $self = Perl5::Bisect::Runner->new();
 
 $self->set_runner_defaults();
 
-$self->process_options_and_set_argv();
+$self->process_options_set_argv();
 
 @ARGV                   = @{ $self->get_current_argv() };
 my %options             = %{$self->get_options};

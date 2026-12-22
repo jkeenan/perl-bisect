@@ -373,7 +373,7 @@ sub get_paths {
     }
 }
 
-=head2 C<process_options_and_set_argv()>
+=head2 C<process_options_set_argv()>
 
 =over 4
 
@@ -385,7 +385,7 @@ and may re-write C<@ARGV>.
 
 =item * Arguments
 
-    $self->process_options_and_set_argv();
+    $self->process_options_set_argv();
 
 None needed.  Works from data already present within the Perl5::Bisect::Runner
 object and the current list of command-line arguments and switches.
@@ -405,7 +405,7 @@ runner.
 
 =cut
 
-sub process_options_and_set_argv {
+sub process_options_set_argv {
     my $self = shift;
     my $options = $self->get_options();
     my $defines = $self->get_defines();

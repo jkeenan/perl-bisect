@@ -20,7 +20,7 @@ t/001-load.t
 t/002-new.t
 t/003-runner-new.t
 t/004-set_runner_defaults.t
-t/005-process_options_and_set_argv.t
+t/005-process_options_set_argv.t
 t/099-force-manifest.t
 t/examples/03-start-segfault.t
 t/examples/04-debugging-crash.t
