@@ -10,6 +10,8 @@ require Exporter;
     get_breaking_sha
     prepare_for_bisection
     cleanup_after_bisection
+    chdir_to_repository
+    return_from_repository
 |);
 use Carp;
 use Cwd;
@@ -26,6 +28,17 @@ sub get_breaking_sha {
     return $lines[0];
 }
 
+sub chdir_to_repository {
+    my $checkout_dir = $ENV{SECONDARY_CHECKOUT_DIR};
+    (-d $checkout_dir) or croak "Unable to locate $checkout_dir";
+    croak "Unable to locate checkout of Perl 5" unless (
+        -d $checkout_dir &&
+        -d "$checkout_dir/.git"
+    );
+    chdir $checkout_dir or croak "Unable to change to $checkout_dir";
+    return $checkout_dir;
+}
+
 sub prepare_for_bisection {
     my $startdir = cwd();
 
@@ -38,13 +51,7 @@ sub prepare_for_bisection {
     (-e $bisector) or croak "$bisector is not executable";
     (-e $brunner) or croak "$brunner is not executable";
 
-    my $checkout_dir = $ENV{SECONDARY_CHECKOUT_DIR};
-    (-d $checkout_dir) or croak "Unable to locate $checkout_dir";
-    croak "Unable to locate checkout of Perl 5" unless (
-        -d $checkout_dir &&
-        -d "$checkout_dir/.git"
-    );
-    chdir $checkout_dir or croak "Unable to change to $checkout_dir";
+    my $checkout_dir = chdir_to_repository();
 
     system(qq|git stash -q|)
         and croak "Unable to do git-stash on $checkout_dir";
@@ -53,13 +60,19 @@ sub prepare_for_bisection {
     system(qq|git clean -dfxq|)
         and croak "Unable to do git-clean on $checkout_dir";
 
-    chdir $startdir or croak "Unable to return to $startdir";
+    return_from_repository($startdir);
+
     return (
         $startdir,
         $checkout_dir,
         $bisector,
         $brunner,
     );
+}
+
+sub return_from_repository {
+    my $startdir = shift;
+    chdir $startdir or croak "Unable to return to $startdir";
 }
 
 sub cleanup_after_bisection {

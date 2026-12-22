@@ -4,6 +4,13 @@ use warnings;
 use Perl5::Bisect::Runner;
 use Test::More;
 use Capture::Tiny qw(capture_stdout);
+use Carp;
+use Cwd;
+use lib ("./t/lib");
+use Testing qw(
+    chdir_to_repository
+    return_from_repository
+);
 use Data::Dump qw(dd pp);
 
 =pod
@@ -161,6 +168,8 @@ note("'--target' without verbose output");
 }
 
 {
+    note("'--target=<testfile>' without verbose output");
+
     local @ARGV = ( '--target=t/porting/readme.t' );
     $self = Perl5::Bisect::Runner->new();
     isa_ok($self, $class);
@@ -169,19 +178,27 @@ note("'--target' without verbose output");
     is(ref $rv, 'Perl5::Bisect::Runner',
         "set_runner_defaults() returned Perl5::Bisect::Runner argument");
 
-    TODO: {
-        my $reason = "Must determine how to get to Perl 5 repository";
-        todo_skip($reason, 2);
-        $stdout = capture_stdout {
-            $rv = $self->process_options_and_set_argv();
-        };
-        is(ref $rv, 'Perl5::Bisect::Runner',
-            "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
-        ok(! $stdout,
-            "Verbose output not requested, so no such output from process_options_and_set_argv()");
-        # dd [ $self->get_current_argv() ];
-        # dd [ $self->get_current_target() ];
-    }
+    my $startdir = cwd();
+    chdir_to_repository();
+
+    $stdout = capture_stdout {
+        $rv = $self->process_options_and_set_argv();
+    };
+    is(ref $rv, 'Perl5::Bisect::Runner',
+        "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
+    ok(! $stdout,
+        "Verbose output not requested, so no such output from process_options_and_set_argv()");
+    my $current_argv = $self->get_current_argv();
+    is(ref $current_argv, 'ARRAY', "get_current_argv() returned array ref");
+    is_deeply(
+        $current_argv,
+        ["sh", "-c", "cd t && ./perl TEST porting\\/readme\\.t"],
+        "Got expected \@ARGV for '--target=<testfile>'"
+    );
+    is($self->get_current_target(), 'test_prep',
+        "'target' has been reset to 'test_prep'");
+
+    return_from_repository($startdir);
 }
 
 note("'--target' with verbose output");
@@ -252,12 +269,6 @@ note('--validate');
         "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
     ok(! $stdout,
         "Verbose output not requested, so no such output from process_options_and_set_argv()");
-    # Refine tests for content of $stdout to reflect multiple lines captured
-#    like($stdout, qr/ZZZ0:/, "Got expected verbose output");
-#    like($stdout, qr/ZZZ5:/, "Got expected verbose output");
-#    like($stdout, qr/miniperl/,
-#        "Got expected verbose output: target 'miniperl'");
-    #dd $stdout;
     my $current_argv = $self->get_current_argv();
     is(ref $current_argv, 'ARRAY', "get_current_argv() returned array ref");
     SKIP: {
