@@ -16,7 +16,6 @@ use Perl5::Bisect::Runner::Subs qw(
 );
 use Perl5::Bisect::Auxiliary qw(
     usage
-    croak_255
     die_255
     open_or_die
     close_or_die
