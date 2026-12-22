@@ -26,7 +26,12 @@ qr/^DYLD_LIBRARY_PATH/? (C<$self->get_aggressive_apple_security>)
 =item *
 
 If C<--validate> on command-line and currently no other command-line args, did
-we run the tests in t/base/*.t?  Verbose output? I<PARTIALLY COMPLETED Dec 21>
+we get verbose output? I<COMPLETED Dec 22>
+
+=item *
+
+If C<--validate> on command-line and currently no other command-line args, did
+we run the tests in t/base/*.t?  I<PROBABLY MISSPECIFIED Dec 22; need to run bisector>
 
 =item *
 
@@ -35,7 +40,7 @@ Do we get verbose output if requested? I<PARTIALLY COMPLETED Dec 21>
 =item *
 
 If C<--usage> on command-line, did we get a usage statement on STDOUT, then
-exit 0?
+exit 0? I<WILL REQUIRE RE-WORKING of Perl5::Bisect::Auxiliary::usage() Dec 22>
 
 =item *
 
@@ -44,7 +49,7 @@ distribution, and if we've also called one of these switches:
 
     valgrind match validate test-build one-liner
 
-do we die with C<255>?
+... do we die with C<255>?
 
 =item *
 
@@ -233,6 +238,30 @@ note('--validate');
     }
 }
 
+note('--usage');
+
+{
+    local @ARGV = ( '--usage' );
+    $self = Perl5::Bisect::Runner->new();
+    isa_ok($self, $class);
+    ok(! $self->{verbose}, "Verbose output not requested");
+    $rv = $self->set_runner_defaults();
+    is(ref $rv, 'Perl5::Bisect::Runner',
+        "set_runner_defaults() returned Perl5::Bisect::Runner argument");
+
+    TODO: {
+        my $reason = "'--usage' calls 'usage()' which calls 'exit' and shuts down test program";
+        $reason .= "(PB GH #15)";
+        todo_skip($reason, 2);
+        $stdout = capture_stdout {
+            $rv = $self->process_options_and_set_argv();
+        };
+        is(ref $rv, 'Perl5::Bisect::Runner',
+            "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
+        ok(! $stdout,
+            "Verbose output not requested, so no such output from process_options_and_set_argv()");
+    }
+}
 
 
 done_testing();
