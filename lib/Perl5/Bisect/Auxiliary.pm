@@ -116,16 +116,33 @@ way to get the running programs to abort.
 
 =cut
 
-# Ensure we always exit with 255, to cause git bisect to abort.
+# In the absence of PERL5_BISECT_DEVELOPMENT=1, we'll print an exception
+# message to STDERR, then exit 255 so as to cause git bisect to abort.
+
+# When we're working on the Perl5::Bisect codebase itself, we won't exit.
+# We'll simply throw an exception for which we can test in our test suite.
+
+# We won't export croak_255(); it will only be called from within this
+# package.
+# Call die_255() in bin/, t/ and elsewhere within lib/.
+
 sub croak_255 {
     my $message = join '', @_;
+    my $augmented = '';
     if ($message =~ /\n\z/) {
-        print STDERR $message;
-    } else {
-        my (undef, $file, $line) = caller 1;
-        print STDERR "@_ at $file line $line\n";
+        $augmented = $message;
     }
-    exit 255;
+    else {
+        my (undef, $file, $line) = caller 1;
+        $augmented = "@_ at $file line $line";
+    }
+    if (! $ENV{PERL5_BISECT_DEVELOPMENT}) {
+        print STDERR $augmented;
+        exit 255;
+    }
+    else {
+        die $augmented;
+    }
 }
 
 sub die_255 {

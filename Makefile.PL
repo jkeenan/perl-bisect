@@ -48,7 +48,7 @@ package MY;
 sub post_constants {
     q{
 test_long test-long:
-	RUN_LONG_RUNNING_TESTS=1 TEST_JOBS=1 make test
+	RUN_LONG_RUNNING_TESTS=1 TEST_JOBS=1 PERL5_BISECT_DEVELOPMENT=1 make test
     }
 }
 
