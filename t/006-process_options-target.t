@@ -177,6 +177,41 @@ note("'--target' without verbose output");
     return_from_repository($startdir);
 }
 
+{
+    note("target not in t/ subdirectory");
+
+    my $testfile = 'lib/warnings.t';
+    local @ARGV = ( "--target=$testfile" );
+    $self = Perl5::Bisect::Runner->new();
+    isa_ok($self, $class);
+    ok(! $self->{verbose}, "Verbose output not requested");
+    $rv = $self->set_runner_defaults();
+    is(ref $rv, 'Perl5::Bisect::Runner',
+        "set_runner_defaults() returned Perl5::Bisect::Runner argument");
+
+    my $startdir = cwd();
+    chdir_to_repository();
+
+    $stdout = capture_stdout {
+        $rv = $self->process_options_set_argv();
+    };
+    is(ref $rv, 'Perl5::Bisect::Runner',
+        "process_options_set_argv() returned Perl5::Bisect::Runner argument");
+    ok(! $stdout,
+        "Verbose output not requested, so no such output from process_options_set_argv()");
+    my $current_argv = $self->get_current_argv();
+    is(ref $current_argv, 'ARRAY', "get_current_argv() returned array ref");
+    is_deeply(
+        $current_argv,
+        ["sh", "-c", "cd t && ./perl TEST \\.\\.\\/lib\\/warnings\\.t"],
+        "Got expected \@ARGV for '--target=<testfile>'"
+    );
+    is($self->get_current_target(), 'test_prep',
+        "'target' has been reset to 'test_prep'");
+
+    return_from_repository($startdir);
+}
+
 note("'--target' with verbose output");
 
 {
