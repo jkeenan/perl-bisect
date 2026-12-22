@@ -10,7 +10,6 @@ require Exporter;
 @ISA         = qw(Exporter);
 @EXPORT_OK = ( qw|
     usage
-    croak_255
     die_255
     open_or_die
     close_or_die
