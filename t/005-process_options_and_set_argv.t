@@ -251,6 +251,47 @@ note("'--target' with verbose output");
     #dd $stdout;
 }
 
+{
+    note("'--target=<testfile>' with verbose output");
+
+    local @ARGV = ( '--target=t/porting/readme.t' );
+    $self = Perl5::Bisect::Runner->new( { verbose => 'true' } );
+    isa_ok($self, $class);
+    ok($self->{verbose}, "Verbose output requested");
+    $rv = $self->set_runner_defaults();
+    is(ref $rv, 'Perl5::Bisect::Runner',
+        "set_runner_defaults() returned Perl5::Bisect::Runner argument");
+
+    my $startdir = cwd();
+    chdir_to_repository();
+
+    $stdout = capture_stdout {
+        $rv = $self->process_options_and_set_argv();
+    };
+    is(ref $rv, 'Perl5::Bisect::Runner',
+        "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
+    ok($stdout,
+        "Verbose output requested and captured from process_options_and_set_argv()");
+    # Refine tests for content of $stdout to reflect multiple lines captured
+    like($stdout, qr/ZZZ1:/, "Got expected verbose output");
+    like($stdout, qr/ZZZ2:/, "Got expected verbose output");
+    like($stdout, qr/NNN:/, "Got expected verbose output");
+    like($stdout, qr/ZZZ3:/, "Got expected verbose output");
+    like($stdout, qr/ZZZ4:/, "Got expected verbose output");
+
+    my $current_argv = $self->get_current_argv();
+    is(ref $current_argv, 'ARRAY', "get_current_argv() returned array ref");
+    is_deeply(
+        $current_argv,
+        ["sh", "-c", "cd t && ./perl TEST porting\\/readme\\.t"],
+        "Got expected \@ARGV for '--target=<testfile>'"
+    );
+    is($self->get_current_target(), 'test_prep',
+        "'target' has been reset to 'test_prep'");
+
+    return_from_repository($startdir);
+}
+
 note('--validate');
 
 {
