@@ -154,6 +154,29 @@ note("'--target' without verbose output");
     return_from_repository($startdir);
 }
 
+{
+    note("incompatible target and explicit test");
+
+    my $testfile = 't/porting/readme.t';
+    local @ARGV = ( "--target=$testfile", "foobar" );
+    $self = Perl5::Bisect::Runner->new();
+    isa_ok($self, $class);
+    ok(! $self->{verbose}, "Verbose output not requested");
+    $rv = $self->set_runner_defaults();
+    is(ref $rv, 'Perl5::Bisect::Runner',
+        "set_runner_defaults() returned Perl5::Bisect::Runner argument");
+
+    my $startdir = cwd();
+    chdir_to_repository();
+
+    local $@;
+    eval { $rv = $self->process_options_set_argv(); };
+    like($@, qr/Test-case targets can't be combined with an explicit test/,
+        "Got exception for incompatible target and explicit test");
+
+    return_from_repository($startdir);
+}
+
 note("'--target' with verbose output");
 
 {
