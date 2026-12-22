@@ -130,6 +130,33 @@ note("'--target' without verbose output");
     return_from_repository($startdir);
 }
 
+{
+    note("incompatible target and testfile");
+
+    my $mtarget = 'test-build';
+    my $testfile = 't/porting/readme.t';
+    local @ARGV = ( "--target=$testfile", "--$mtarget" );
+    $self = Perl5::Bisect::Runner->new();
+    isa_ok($self, $class);
+    ok(! $self->{verbose}, "Verbose output not requested");
+    $rv = $self->set_runner_defaults();
+    is(ref $rv, 'Perl5::Bisect::Runner',
+        "set_runner_defaults() returned Perl5::Bisect::Runner argument");
+
+    TODO: {
+        todo_skip "Need to prevent program from aborting (exit 255) during testing", 1;
+        my $startdir = cwd();
+        chdir_to_repository();
+
+        local $@;
+        eval { $rv = $self->process_options_set_argv(); };
+        like($@, qr/Test-case targets can't be run with --$mtarget/,
+            "Got exception for incompatible target and testfile");
+
+        return_from_repository($startdir);
+    }
+}
+
 note("'--target' with verbose output");
 
 {
