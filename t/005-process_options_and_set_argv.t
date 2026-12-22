@@ -20,19 +20,22 @@ Failure of internal call to GetOptions(); should exit C<255>.
 
 =item *
 
-If on Darwin, whether aggressive_apple_security has been set and matches qr/^DYLD_LIBRARY_PATH/? (C<$self->get_aggressive_apple_security>)
+If on Darwin, whether aggressive_apple_security has been set and matches
+qr/^DYLD_LIBRARY_PATH/? (C<$self->get_aggressive_apple_security>)
 
 =item *
 
-If C<--validate> on command-line and currently no other command-line args, did we run the tests in t/base/*.t?  Verbose output?
+If C<--validate> on command-line and currently no other command-line args, did
+we run the tests in t/base/*.t?  Verbose output? I<PARTIALLY COMPLETED Dec 21>
 
 =item *
 
-Do we get verbose output if requested?
+Do we get verbose output if requested? I<PARTIALLY COMPLETED Dec 21>
 
 =item *
 
-If C<--usage> on command-line, did we get a usage statement on STDOUT, then exit 0?
+If C<--usage> on command-line, did we get a usage statement on STDOUT, then
+exit 0?
 
 =item *
 
@@ -51,15 +54,19 @@ with an explicit test/ and exit C<255>?
 
 =item *
 
-Setting aside the case where we've called C<--check-args> on the command-line, but have called C<--target=t/something.t>, is the file we're targeting a readable file -- and if not do we C<skip> itas unsuitable?
+Setting aside the case where we've called C<--check-args> on the command-line,
+but have called C<--target=t/something.t>, is the file we're targeting a
+readable file -- and if not do we C<skip> itas unsuitable?
 
 =item *
 
-If we have I<not> specified C<--target> on the command-line, after this method has been run, does $self->get_target() return C<test_prep>?
+If we have I<not> specified C<--target> on the command-line, after this method
+has been run, does $self->get_target() return C<test_prep>?
 
 =item *
 
-After this method has been run, what happens when we call C<$self->get_match>)?
+After this method has been run, what happens when we call
+C<$self->get_match>)?
 
 =back
 
@@ -108,6 +115,8 @@ note("process_options_and_set_argv");
         "Got expected verbose output, as no 'target' was passed to new()");
 }
 
+note('--target');
+
 {
     local @ARGV = ( '--target=test_prep' );
     $self = Perl5::Bisect::Runner->new( { verbose => 'true' } );
@@ -155,5 +164,75 @@ note("process_options_and_set_argv");
         "Got expected verbose output: target 'miniperl'");
     #dd $stdout;
 }
+
+note('--validate');
+
+{
+    local @ARGV = ( '--validate' );
+    $self = Perl5::Bisect::Runner->new();
+    isa_ok($self, $class);
+    ok(! $self->{verbose}, "Verbose output not requested");
+    $rv = $self->set_runner_defaults();
+    is(ref $rv, 'Perl5::Bisect::Runner',
+        "set_runner_defaults() returned Perl5::Bisect::Runner argument");
+
+    $stdout = capture_stdout {
+        $rv = $self->process_options_and_set_argv();
+    };
+    is(ref $rv, 'Perl5::Bisect::Runner',
+        "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
+    ok(! $stdout,
+        "Verbose output not requested, so no such output from process_options_and_set_argv()");
+    # Refine tests for content of $stdout to reflect multiple lines captured
+#    like($stdout, qr/ZZZ0:/, "Got expected verbose output");
+#    like($stdout, qr/ZZZ5:/, "Got expected verbose output");
+#    like($stdout, qr/miniperl/,
+#        "Got expected verbose output: target 'miniperl'");
+    #dd $stdout;
+    my $current_argv = $self->get_current_argv();
+    is(ref $current_argv, 'ARRAY', "get_current_argv() returned array ref");
+    SKIP: {
+        skip "Not on Darwin", 1 unless $^O eq 'darwin';
+        is_deeply(
+            $current_argv,
+            [ "sh", "-c", "cd t && ./perl TEST base/*.t" ],
+            "Got expected \@ARGV for '--validate' with no other command-line args"
+        );
+
+    }
+}
+
+{
+    local @ARGV = ( '--validate' );
+    $self = Perl5::Bisect::Runner->new( { verbose => 'true' } );
+    isa_ok($self, $class);
+    ok($self->{verbose}, "Verbose output requested");
+    $rv = $self->set_runner_defaults();
+    is(ref $rv, 'Perl5::Bisect::Runner',
+        "set_runner_defaults() returned Perl5::Bisect::Runner argument");
+
+    $stdout = capture_stdout {
+        $rv = $self->process_options_and_set_argv();
+    };
+    is(ref $rv, 'Perl5::Bisect::Runner',
+        "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
+    ok($stdout,
+        "Verbose output requested and captured from process_options_and_set_argv()");
+    # Refine tests for content of $stdout to reflect multiple lines captured
+    like($stdout, qr/QQQ:/, "Got expected verbose output");
+    my $current_argv = $self->get_current_argv();
+    is(ref $current_argv, 'ARRAY', "get_current_argv() returned array ref");
+    SKIP: {
+        skip "Not on Darwin", 1 unless $^O eq 'darwin';
+        is_deeply(
+            $current_argv,
+            [ "sh", "-c", "cd t && ./perl TEST base/*.t" ],
+            "Got expected \@ARGV for '--validate' with no other command-line args"
+        );
+
+    }
+}
+
+
 
 done_testing();
