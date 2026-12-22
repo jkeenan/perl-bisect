@@ -3,36 +3,12 @@ use strict;
 use warnings;
 use Perl5::Bisect::Runner;
 use Test::More;
+use Capture::Tiny qw(capture_stdout);
 use Data::Dump qw(dd pp);
 
 =pod
 
-Tests of process_options_and_set_argv() and associated accessor methods.
-
-=cut
-
-my $self;
-my $class = 'Perl5::Bisect::Runner';
-my $data;
-
-$self = Perl5::Bisect::Runner->new();
-isa_ok($self, $class);
-ok(! $self->{verbose}, "Verbose output not requested");
-$data = $self->get_data;
-
-$self = Perl5::Bisect::Runner->new( { verbose => 'true' } );
-isa_ok($self, $class);
-ok($self->{verbose}, "Verbose output requested");
-$data = $self->get_data;
-
-note("set_runner_defaults() and sequelae");
-
-$self->set_runner_defaults();
-$data = $self->get_data;
-
-note("process_options_and_set_argv");
-
-=pod
+Tests of C<process_options_and_set_argv()> and associated accessor methods.
 
 Aspects of process_options_and_set_argv() which we ought to test:
 
@@ -89,6 +65,95 @@ After this method has been run, what happens when we call C<$self->get_match>)?
 
 =cut
 
-note("actual tests TK");
+my $self;
+my $class = 'Perl5::Bisect::Runner';
+my ($data, $rv, $stdout);
+
+note("process_options_and_set_argv");
+
+{
+    $self = Perl5::Bisect::Runner->new();
+    isa_ok($self, $class);
+    ok(! $self->{verbose}, "Verbose output not requested");
+    $rv = $self->set_runner_defaults();
+    is(ref $rv, 'Perl5::Bisect::Runner',
+        "set_runner_defaults() returned Perl5::Bisect::Runner argument");
+
+    $stdout = capture_stdout {
+        $rv = $self->process_options_and_set_argv();
+    };
+    is(ref $rv, 'Perl5::Bisect::Runner',
+        "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
+    ok(! $stdout,
+        "Verbose output not requested, so no such output from process_options_and_set_argv()");
+}
+
+{
+    $self = Perl5::Bisect::Runner->new( { verbose => 'true' } );
+    isa_ok($self, $class);
+    ok($self->{verbose}, "Verbose output requested");
+    $rv = $self->set_runner_defaults();
+    is(ref $rv, 'Perl5::Bisect::Runner',
+        "set_runner_defaults() returned Perl5::Bisect::Runner argument");
+
+    $stdout = capture_stdout {
+        $rv = $self->process_options_and_set_argv();
+    };
+    is(ref $rv, 'Perl5::Bisect::Runner',
+        "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
+    ok($stdout,
+        "Verbose output requested and captured from process_options_and_set_argv()");
+    like($stdout, qr/ZZZ0:/, "Got expected verbose output");
+    like($stdout, qr/not defined/,
+        "Got expected verbose output, as no 'target' was passed to new()");
+}
+
+{
+    local @ARGV = ( '--target=test_prep' );
+    $self = Perl5::Bisect::Runner->new( { verbose => 'true' } );
+    isa_ok($self, $class);
+    ok($self->{verbose}, "Verbose output requested");
+    $rv = $self->set_runner_defaults();
+    is(ref $rv, 'Perl5::Bisect::Runner',
+        "set_runner_defaults() returned Perl5::Bisect::Runner argument");
+
+    $stdout = capture_stdout {
+        $rv = $self->process_options_and_set_argv();
+    };
+    is(ref $rv, 'Perl5::Bisect::Runner',
+        "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
+    ok($stdout,
+        "Verbose output requested and captured from process_options_and_set_argv()");
+    # Refine tests for content of $stdout to reflect multiple lines captured
+    like($stdout, qr/ZZZ0:/, "Got expected verbose output");
+    like($stdout, qr/ZZZ5:/, "Got expected verbose output");
+    like($stdout, qr/test_prep/,
+        "Got expected verbose output: target 'test_prep'");
+    #dd $stdout;
+}
+
+{
+    local @ARGV = ( '--target=miniperl' );
+    $self = Perl5::Bisect::Runner->new( { verbose => 'true' } );
+    isa_ok($self, $class);
+    ok($self->{verbose}, "Verbose output requested");
+    $rv = $self->set_runner_defaults();
+    is(ref $rv, 'Perl5::Bisect::Runner',
+        "set_runner_defaults() returned Perl5::Bisect::Runner argument");
+
+    $stdout = capture_stdout {
+        $rv = $self->process_options_and_set_argv();
+    };
+    is(ref $rv, 'Perl5::Bisect::Runner',
+        "process_options_and_set_argv() returned Perl5::Bisect::Runner argument");
+    ok($stdout,
+        "Verbose output requested and captured from process_options_and_set_argv()");
+    # Refine tests for content of $stdout to reflect multiple lines captured
+    like($stdout, qr/ZZZ0:/, "Got expected verbose output");
+    like($stdout, qr/ZZZ5:/, "Got expected verbose output");
+    like($stdout, qr/miniperl/,
+        "Got expected verbose output: target 'miniperl'");
+    #dd $stdout;
+}
 
 done_testing();

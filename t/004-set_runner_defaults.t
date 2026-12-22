@@ -16,10 +16,6 @@ my $class = 'Perl5::Bisect::Runner';
 my $data;
 my $rv;
 
-$self = Perl5::Bisect::Runner->new();
-isa_ok($self, $class);
-ok(! $self->{verbose}, "Verbose output not requested");
-
 $self = Perl5::Bisect::Runner->new( { verbose => 'true' } );
 isa_ok($self, $class);
 ok($self->{verbose}, "Verbose output requested");
