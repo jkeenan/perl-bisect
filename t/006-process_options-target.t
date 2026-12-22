@@ -286,7 +286,6 @@ note("'--target' with verbose output");
     # Refine tests for content of $stdout to reflect multiple lines captured
     like($stdout, qr/ZZZ1:/, "Got expected verbose output");
     like($stdout, qr/ZZZ2:/, "Got expected verbose output");
-    like($stdout, qr/NNN:/, "Got expected verbose output");
     like($stdout, qr/ZZZ3:/, "Got expected verbose output");
     like($stdout, qr/ZZZ4:/, "Got expected verbose output");
 

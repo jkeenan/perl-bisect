@@ -529,14 +529,8 @@ sub process_options_set_argv {
             unless ($target =~ s!\At/!!) {
                 $target = "../$target";
             }
-            if ($verbose) {
-                say "ZZZ2: <$target>";
-                my $thisperl =
-                    File::Spec->catfile(cwd(), 't', "${aggressive_apple_security}.", 'perl');
-                say "NNN: <", (-f $thisperl)
-                    ? "Found perl in t"
-                    : "Did NOT find perl in t", ">\n";
-            }
+            say "ZZZ2: <$target>" if $verbose;
+
             # AFAICT this is the last place in the runner where we assign to @ARGV
             @ARGV = ('sh', '-c', "cd t && $aggressive_apple_security./perl TEST " . quotemeta $target);
             say "ZZZ3: <", join '|' => @ARGV, ">" if $verbose;
