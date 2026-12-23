@@ -2,6 +2,7 @@ package Perl5::Bisect;
 use 5.14.0;
 use warnings;
 our $VERSION = "0.01";
+use Carp;
 use Cwd;
 use File::Spec;
 use Getopt::Long qw(:config pass_through no_auto_abbrev);
@@ -87,7 +88,7 @@ sub new {
 
     chdir $cwd or die "Unable to change back to $cwd: $!";
 
-    my $bisector = "$cwd/$0";
+    my $bisector = "$cwd/bin/bisect.pl";
     my $brunner = "$cwd/bin/bisect-runner.pl";
     die "Can't find bisect runner $brunner" unless -f $brunner;
 
@@ -188,6 +189,24 @@ sub get_original_argv {
 sub get_current_argv {
     my $self = shift;
     return [ @ARGV ];
+}
+
+sub get {
+    my $self = shift;
+    my $attribute = shift;
+    croak "Must supply Perl5::Bisect::get() with attribute to be fetched"
+        unless length($attribute);
+    return $self->{$attribute} // undef;
+}
+
+sub set {
+    my ($self, $attribute, $newvalue) = @_;
+    croak "Must supply Perl5::Bisect::set() with attribute to be set or reset"
+        unless length($attribute);
+    croak "Must supply Perl5::Bisect::set() with value to be set or reset"
+        unless defined $newvalue;
+    $self->{$attribute} = $newvalue;
+    return $self;
 }
 
 1;
