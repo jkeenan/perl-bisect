@@ -24,6 +24,7 @@ my ($brunner, $bad, $usage, $jobs, $make);
 my ($need_cpan_config, $gold, $end, $start);
 my ($bisector, $verbose, $validate);
 
+$bad                 = $self->{bad};
 $bisector            = $self->{bisector};
 $brunner             = $self->{brunner};
 $end                 = $self->{end};
