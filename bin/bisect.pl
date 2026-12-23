@@ -18,7 +18,6 @@ use Perl5::Bisect::Subs qw( validate );
 use Data::Dump qw(dd pp);
 
 my $self = Perl5::Bisect->new();
-@ARGV = @{$self->{argv}};
 
 my ($brunner, $bad, $usage, $jobs, $make);
 my ($need_cpan_config, $gold, $end, $start);
@@ -37,7 +36,7 @@ $usage               = $self->{usage};
 $validate            = $self->{validate};
 $verbose             = $self->{verbose};
 
-system $^X, $brunner, '--check-args', '--check-shebang', @ARGV and exit 255;
+system $^X, $brunner, '--check-args', '--check-shebang', @{ $self->get_current_argv } and exit 255;
 exit 255 if $bad;
 exit 0 if $usage;
 
@@ -186,8 +185,8 @@ foreach ($start, $end) {
         # Note: If I call '--check-args' on the command-line, it will appear
         # twice below.
 
-        say "BBB: ", join ' ' => ($^X, $brunner, '--check-args', @ARGV);;
-        system $^X, $brunner, '--check-args', @ARGV
+        say "BBB: ", join ' ' => ($^X, $brunner, '--check-args', @{ $self->get_current_argv });;
+        system $^X, $brunner, '--check-args', @{ $self->get_current_argv }
             and die "Can't run inplace for some reason. :-(";
     }
 }
@@ -200,7 +199,8 @@ if ($validate) {
         end     => $end,
         verbose => $verbose,
         brunner => $brunner,
-        argv    => [@ARGV],
+        #argv    => [@ARGV],
+        argv    => $self->get_current_argv,
     };
     my @built = map {validate($_, $args)} 'blead', reverse @stable;
     if (@built) {
@@ -228,13 +228,13 @@ else {
 }
 
 # Sanity check the first and last revisions:
-say 'DDD: @ARGV before sanity-check of \'end\' revision: ', join(' ' => @ARGV)
+say 'DDD: @ARGV before sanity-check of \'end\' revision: ', join(' ' => @{ $self->get_current_argv })
     if $verbose;
 system "git checkout -q $end" and die;
 
 say 'RUNNER INVOCATION #4' if $verbose;
-say join(' ' =>  $^X, $brunner, @ARGV) if $verbose;
-my $ret = system $^X, $brunner, @ARGV;
+say join(' ' =>  $^X, $brunner, @{ $self->get_current_argv }) if $verbose;
+my $ret = system $^X, $brunner, @{ $self->get_current_argv };
 
 # This system call to the runner will fail (exit non-zero) if, for example,
 # you invoke this program with a command-line switch not listed above (e.g.,
@@ -244,7 +244,7 @@ die "Runner returned $ret for end revision" unless $ret;
 die "Runner returned $ret for end revision, which is a skip"
     if $ret == 125 * 256;
 
-say 'EEE: @ARGV before sanity-check of \'start\' revision: ', join(' ' => @ARGV)
+say 'EEE: @ARGV before sanity-check of \'start\' revision: ', join(' ' => @{ $self->get_current_argv })
     if $verbose;
 if (defined $start) {
     system "git checkout -q $start" and die;
@@ -259,7 +259,7 @@ if (defined $start) {
     # running the '--end' revision before you discover your '--start' is bad.
 
     say 'RUNNER INVOCATION #5' if $verbose;
-    my $ret = system $^X, $brunner, @ARGV;
+    my $ret = system $^X, $brunner, @{ $self->get_current_argv };
     die "Runner returned $ret, not 0 for start revision" if $ret;
 }
 else {
@@ -276,7 +276,7 @@ else {
         }
         system "git checkout -q $try" and die;
         say 'RUNNER INVOCATION #6' if $verbose;
-        my $ret = system $^X, $brunner, @ARGV;
+        my $ret = system $^X, $brunner, @{ $self->get_current_argv };
         if (!$ret) {
             $start = $try;
             last;
@@ -288,7 +288,7 @@ else {
 }
 
 # Only now are we ready to turn things over to 'git bisect':
-say 'FFF: @ARGV before starting \'git bisect\': ', join(' ' => @ARGV)
+say 'FFF: @ARGV before starting \'git bisect\': ', join(' ' => @{ $self->get_current_argv })
     if $verbose;
 
 system "git bisect start" and die;
@@ -297,9 +297,9 @@ system "git bisect bad $end" and die;
 
 # And now get git bisect to do the hard work:
 say 'RUNNER INVOCATION #7' if $verbose;
-my $cmd = join ' ' => ('git', 'bisect', 'run', $^X, $brunner, @ARGV);
+my $cmd = join ' ' => ('git', 'bisect', 'run', $^X, $brunner, @{ $self->get_current_argv });
 say "GGG: 7th invocation command: <$cmd>" if $verbose;
-system 'git', 'bisect', 'run', $^X, $brunner, @ARGV and die;
+system 'git', 'bisect', 'run', $^X, $brunner, @{ $self->get_current_argv } and die;
 
 END {
     my $end_time = time;
