@@ -48,6 +48,18 @@ $self->set_runner_defaults();
 
 $self->process_options_set_argv();
 
+#@ARGV                   = @{ $self->get_current_argv() };
+#my %options             = %{$self->get_options};
+#my $run_with_our_perl   = $self->get_run_with_our_perl;
+#my %defines             = %{$self->get_defines};
+#my @paths               = @{$self->get_paths};
+#
+#my $target              = $self->get_current_target;
+#my $match               = $self->get_match;
+#my $aggressive_apple_security = $self->get_aggressive_apple_security;
+
+my $return_value = $self->check_options();
+
 @ARGV                   = @{ $self->get_current_argv() };
 my %options             = %{$self->get_options};
 my $run_with_our_perl   = $self->get_run_with_our_perl;
@@ -57,8 +69,6 @@ my @paths               = @{$self->get_paths};
 my $target              = $self->get_current_target;
 my $match               = $self->get_match;
 my $aggressive_apple_security = $self->get_aggressive_apple_security;
-
-my $return_value = $self->check_options();
 
 exit 0 if $options{'check-args'};
 
