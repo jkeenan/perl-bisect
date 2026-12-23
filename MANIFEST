@@ -21,7 +21,9 @@ t/002-new.t
 t/003-runner-new.t
 t/004-set_runner_defaults.t
 t/005-process_options_set_argv.t
+t/006-process_options-target.t
 t/099-force-manifest.t
+t/101-bisector-new.t
 t/examples/03-start-segfault.t
 t/examples/04-debugging-crash.t
 t/examples/08-stop-segfault.t
