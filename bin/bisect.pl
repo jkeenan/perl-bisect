@@ -19,10 +19,11 @@ use Data::Dump qw(dd pp);
 
 my $self = Perl5::Bisect->new();
 
-my ($end, $start);
+#my ($end, $start);
+my ($end);
 
 $end                 = $self->{end};
-$start               = $self->{start};
+#$start               = $self->{start};
 
 system $^X, $self->get('brunner'), '--check-args', '--check-shebang', @{ $self->get_current_argv } and exit 255;
 exit 255 if $self->get('bad');
@@ -112,7 +113,7 @@ if (!defined $end) {
 
 # Canonicalising branches to revisions before moving the checkout permits one
 # to use revisions such as 'HEAD' for --start or --end
-foreach ($start, $end) {
+foreach ($self->get('start'), $end) {
     next unless $_;
     $_ = `git rev-parse $_`;
     die unless defined $_;
@@ -183,7 +184,7 @@ say "CCC: bisect-runner.pl: Now: $self->get('brunner')" if $self->get('verbose')
 if ($self->get('validate')) {
     require Text::Wrap;
     my $args = {
-        start   => $start,
+        start   => $self->get('start'),
         end     => $end,
         verbose => $self->get('verbose'),
         brunner => $self->get('brunner'),
@@ -233,8 +234,9 @@ die "Runner returned $ret for end revision, which is a skip"
 
 say 'EEE: @ARGV before sanity-check of \'start\' revision: ', join(' ' => @{ $self->get_current_argv })
     if $self->get('verbose');
-if (defined $start) {
-    system "git checkout -q $start" and die;
+if (defined $self->get('start')) {
+    my $s = $self->get('start');
+    system "git checkout -q $s" and die;
 
     # If you provide a bad value for '--start' (e.g., a tag we haven't yet
     # reached, such as 'v5.98.0') then you'll die here because git will throw
@@ -265,13 +267,14 @@ else {
         say 'RUNNER INVOCATION #6' if $self->get('verbose');
         my $ret = system $^X, $self->get('brunner'), @{ $self->get_current_argv };
         if (!$ret) {
-            $start = $try;
+            #$start = $try;
+            $self->set('start', $try);
             last;
         }
         push @tried, $try;
     }
     die "Can't find a suitable start revision to default to.\nTried @tried"
-        unless defined $start;
+        unless defined $self->get('start');
 }
 
 # Only now are we ready to turn things over to 'git bisect':
@@ -279,7 +282,8 @@ say 'FFF: @ARGV before starting \'git bisect\': ', join(' ' => @{ $self->get_cur
     if $self->get('verbose');
 
 system "git bisect start" and die;
-system "git bisect good $start" and die;
+my $t = $self->get('start');
+system "git bisect good $t" and die;
 system "git bisect bad $end" and die;
 
 # And now get git bisect to do the hard work:
