@@ -19,32 +19,22 @@ use Data::Dump qw(dd pp);
 
 my $self = Perl5::Bisect->new();
 
-#my ($brunner, $bad, $usage, $jobs, $make);
-#my ($brunner, $bad, $usage, $make);
-my ($brunner, $bad, $usage);
-#my ($need_cpan_config, $gold, $end, $start);
-#my ($need_cpan_config, $end, $start);
+#my ($brunner, $bad, $usage);
+#my ($brunner, $usage);
+my ($brunner);
 my ($end, $start);
-#my ($bisector, $verbose, $validate);
-#my ($bisector, $verbose);
-my ($bisector);
+#my ($bisector);
 
-$bad                 = $self->{bad};
-$bisector            = $self->{bisector};
+#$bad                 = $self->{bad};
+#$bisector            = $self->{bisector};
 $brunner             = $self->{brunner};
 $end                 = $self->{end};
-#$gold                = $self->{gold};
-#$jobs                = $self->{jobs};
-#$make                = $self->{make};
-#$need_cpan_config    = $self->{need_cpan_config};
 $start               = $self->{start};
-$usage               = $self->{usage};
-#$validate            = $self->{validate};
-#$verbose             = $self->{verbose};
+#$usage               = $self->{usage};
 
 system $^X, $brunner, '--check-args', '--check-shebang', @{ $self->get_current_argv } and exit 255;
-exit 255 if $bad;
-exit 0 if $usage;
+exit 255 if $self->get('bad');
+exit 0 if $self->get('usage');
 
 my $start_time = time;
 
@@ -144,9 +134,9 @@ foreach ($start, $end) {
 
     my $modified = my @modified = `git ls-files --modified --deleted --others`;
 
-    my ($dev0, $ino0) = stat $bisector;
-    die "Can't stat $bisector: $!" unless defined $ino0;
-    my ($dev1, $ino1) = stat $bisector;
+    my ($dev0, $ino0) = stat $self->get('bisector');
+    die "Can't stat $self->get('bisector'): $!" unless defined $ino0;
+    my ($dev1, $ino1) = stat $self->get('bisector');
     my $inplace = defined $dev1 && $dev0 == $dev1 && $ino0 == $ino1;
     say "BBB0: \$inplace: ", ($inplace ? "true" : "false") if $self->get('verbose');
 
