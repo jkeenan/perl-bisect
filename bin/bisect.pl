@@ -19,14 +19,12 @@ use Data::Dump qw(dd pp);
 
 my $self = Perl5::Bisect->new();
 
-my ($brunner);
 my ($end, $start);
 
-$brunner             = $self->{brunner};
 $end                 = $self->{end};
 $start               = $self->{start};
 
-system $^X, $brunner, '--check-args', '--check-shebang', @{ $self->get_current_argv } and exit 255;
+system $^X, $self->get('brunner'), '--check-args', '--check-shebang', @{ $self->get_current_argv } and exit 255;
 exit 255 if $self->get('bad');
 exit 0 if $self->get('usage');
 
@@ -136,7 +134,7 @@ foreach ($start, $end) {
 
     if ($modified) {
         my $final = $inplace
-            ? "Can't run a bisect using a dirty directory containing $brunner"
+            ? "Can't run a bisect using a dirty directory containing $self->get('brunner')"
             : "You can use 'git clean -Xdf' to cleanup the ignored files";
 
         die "This checkout is not clean, found file(s):\n",
@@ -154,18 +152,18 @@ foreach ($start, $end) {
         my ($to, $toname) = File::Temp::tempfile();
         die "Can't create tempfile"
             unless $to;
-        open my $from, '<', $brunner
-            or die "Can't open '$brunner': $!";
+        open my $from, '<', $self->get('brunner')
+            or die "Can't open '$self->get('brunner')': $!";
         local $/;
         print {$to} <$from>
-            or die "Can't copy from '$brunner' to '$toname': $!";
+            or die "Can't copy from '$self->get('brunner')' to '$toname': $!";
         close $from
-            or die "Can't close '$brunner': $!";
+            or die "Can't close '$self->get('brunner')': $!";
         close $to
             or die "Can't close '$toname': $!";
         chmod 0500, $toname
             or die "Can't chmod 0500, '$toname': $!";
-        $brunner = $toname;
+        $self->set('brunner', $toname);
 
         # Once again, '--check-args' is a switch for the runner, not for this
         # program itself.
@@ -175,12 +173,12 @@ foreach ($start, $end) {
         # Note: If I call '--check-args' on the command-line, it will appear
         # twice below.
 
-        say "BBB: ", join ' ' => ($^X, $brunner, '--check-args', @{ $self->get_current_argv });;
-        system $^X, $brunner, '--check-args', @{ $self->get_current_argv }
+        say "BBB: ", join ' ' => ($^X, $self->get('brunner'), '--check-args', @{ $self->get_current_argv });;
+        system $^X, $self->get('brunner'), '--check-args', @{ $self->get_current_argv }
             and die "Can't run inplace for some reason. :-(";
     }
 }
-say "CCC: bisect-runner.pl: Now: $brunner" if $self->get('verbose');
+say "CCC: bisect-runner.pl: Now: $self->get('brunner')" if $self->get('verbose');
 
 if ($self->get('validate')) {
     require Text::Wrap;
@@ -188,7 +186,7 @@ if ($self->get('validate')) {
         start   => $start,
         end     => $end,
         verbose => $self->get('verbose'),
-        brunner => $brunner,
+        brunner => $self->get('brunner'),
         argv    => $self->get_current_argv,
     };
     my @built = map {validate($_, $args)} 'blead', reverse @stable;
@@ -222,8 +220,8 @@ say 'DDD: @ARGV before sanity-check of \'end\' revision: ', join(' ' => @{ $self
 system "git checkout -q $end" and die;
 
 say 'RUNNER INVOCATION #4' if $self->get('verbose');
-say join(' ' =>  $^X, $brunner, @{ $self->get_current_argv }) if $self->get('verbose');
-my $ret = system $^X, $brunner, @{ $self->get_current_argv };
+say join(' ' =>  $^X, $self->get('brunner'), @{ $self->get_current_argv }) if $self->get('verbose');
+my $ret = system $^X, $self->get('brunner'), @{ $self->get_current_argv };
 
 # This system call to the runner will fail (exit non-zero) if, for example,
 # you invoke this program with a command-line switch not listed above (e.g.,
@@ -248,7 +246,7 @@ if (defined $start) {
     # running the '--end' revision before you discover your '--start' is bad.
 
     say 'RUNNER INVOCATION #5' if $self->get('verbose');
-    my $ret = system $^X, $brunner, @{ $self->get_current_argv };
+    my $ret = system $^X, $self->get('brunner'), @{ $self->get_current_argv };
     die "Runner returned $ret, not 0 for start revision" if $ret;
 }
 else {
@@ -265,7 +263,7 @@ else {
         }
         system "git checkout -q $try" and die;
         say 'RUNNER INVOCATION #6' if $self->get('verbose');
-        my $ret = system $^X, $brunner, @{ $self->get_current_argv };
+        my $ret = system $^X, $self->get('brunner'), @{ $self->get_current_argv };
         if (!$ret) {
             $start = $try;
             last;
@@ -286,9 +284,9 @@ system "git bisect bad $end" and die;
 
 # And now get git bisect to do the hard work:
 say 'RUNNER INVOCATION #7' if $self->get('verbose');
-my $cmd = join ' ' => ('git', 'bisect', 'run', $^X, $brunner, @{ $self->get_current_argv });
+my $cmd = join ' ' => ('git', 'bisect', 'run', $^X, $self->get('brunner'), @{ $self->get_current_argv });
 say "GGG: 7th invocation command: <$cmd>" if $self->get('verbose');
-system 'git', 'bisect', 'run', $^X, $brunner, @{ $self->get_current_argv } and die;
+system 'git', 'bisect', 'run', $^X, $self->get('brunner'), @{ $self->get_current_argv } and die;
 
 END {
     my $end_time = time;
