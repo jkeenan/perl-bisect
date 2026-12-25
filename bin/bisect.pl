@@ -19,10 +19,6 @@ use Data::Dump qw(dd pp);
 
 my $self = Perl5::Bisect->new();
 
-my ($end);
-
-$end                 = $self->{end};
-
 system $^X, $self->get('brunner'), '--check-args', '--check-shebang', @{ $self->get_current_argv } and exit 255;
 exit 255 if $self->get('bad');
 exit 0 if $self->get('usage');
@@ -94,24 +90,24 @@ unshift @stable, qw(perl-5.005 perl-5.6.0 perl-5.8.0);
 
 unshift @ARGV, '--gold', defined $self->get('gold') ? $self->get('gold') : $stable[-1];
 
-if (!defined $end) {
+if (!defined $self->get('end')) {
     # If we have a branch blead, use that as the end
-    $end = `git rev-parse --verify --quiet blead`;
-    die unless defined $end;
-    if (!length $end) {
+    $self->set('end', `git rev-parse --verify --quiet blead`);
+    die unless defined $self->get('end');
+    if (!length $self->get('end')) {
         # Else use whichever is newer - HEAD, or the most recent stable tag.
         if (`git rev-list -n1 HEAD ^$stable[-1]` eq "") {
-            $end = pop @stable;
+            $self->set('end', pop @stable);
         }
         else {
-            $end = 'HEAD';
+            $self->set('end', 'HEAD');
         }
     }
 }
 
 # Canonicalising branches to revisions before moving the checkout permits one
 # to use revisions such as 'HEAD' for --start or --end
-foreach ($self->get('start'), $end) {
+foreach ($self->get('start'), $self->get('end')) {
     next unless $_;
     $_ = `git rev-parse $_`;
     die unless defined $_;
@@ -183,7 +179,7 @@ if ($self->get('validate')) {
     require Text::Wrap;
     my $args = {
         start   => $self->get('start'),
-        end     => $end,
+        end     => $self->get('end'),
         verbose => $self->get('verbose'),
         brunner => $self->get('brunner'),
         argv    => $self->get_current_argv,
@@ -216,7 +212,7 @@ else {
 # Sanity check the first and last revisions:
 say 'DDD: @ARGV before sanity-check of \'end\' revision: ', join(' ' => @{ $self->get_current_argv })
     if $self->get('verbose');
-system "git checkout -q $end" and die;
+system( 'git', 'checkout', '-q', $self->get('end') ) and die;
 
 say 'RUNNER INVOCATION #4' if $self->get('verbose');
 say join(' ' =>  $^X, $self->get('brunner'), @{ $self->get_current_argv }) if $self->get('verbose');
@@ -254,9 +250,9 @@ else {
     # try to find the earliest version for which the test works.
     my @tried;
     foreach my $try (@stable) {
-        if (`git rev-list -n1 $end ^$try^` eq "") {
+        if (`git rev-list -n1 $self->get('end') ^$try^` eq "") {
             print "Skipping $try, as it is more recent than end commit "
-                . (substr $end, 0, 16) . "\n";
+                . (substr $self->get('end'), 0, 16) . "\n";
             # As @stable is supposed to be in age order, arguably we should
             # last; here.
             next;
@@ -281,7 +277,8 @@ say 'FFF: @ARGV before starting \'git bisect\': ', join(' ' => @{ $self->get_cur
 system "git bisect start" and die;
 my $t = $self->get('start');
 system "git bisect good $t" and die;
-system "git bisect bad $end" and die;
+#system('git', 'bisect', 'good', $self->get('start')) and die;
+system('git', 'bisect', 'bad',  $self->get('end')) and die;
 
 # And now get git bisect to do the hard work:
 say 'RUNNER INVOCATION #7' if $self->get('verbose');
