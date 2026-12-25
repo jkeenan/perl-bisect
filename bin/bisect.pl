@@ -19,11 +19,9 @@ use Data::Dump qw(dd pp);
 
 my $self = Perl5::Bisect->new();
 
-#my ($end, $start);
 my ($end);
 
 $end                 = $self->{end};
-#$start               = $self->{start};
 
 system $^X, $self->get('brunner'), '--check-args', '--check-shebang', @{ $self->get_current_argv } and exit 255;
 exit 255 if $self->get('bad');
@@ -235,8 +233,8 @@ die "Runner returned $ret for end revision, which is a skip"
 say 'EEE: @ARGV before sanity-check of \'start\' revision: ', join(' ' => @{ $self->get_current_argv })
     if $self->get('verbose');
 if (defined $self->get('start')) {
-    my $s = $self->get('start');
-    system "git checkout -q $s" and die;
+    my $cmd0 = "git checkout -q " . $self->get('start');
+    system $cmd0 and die;
 
     # If you provide a bad value for '--start' (e.g., a tag we haven't yet
     # reached, such as 'v5.98.0') then you'll die here because git will throw
@@ -267,7 +265,6 @@ else {
         say 'RUNNER INVOCATION #6' if $self->get('verbose');
         my $ret = system $^X, $self->get('brunner'), @{ $self->get_current_argv };
         if (!$ret) {
-            #$start = $try;
             $self->set('start', $try);
             last;
         }
