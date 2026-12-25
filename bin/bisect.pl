@@ -19,22 +19,28 @@ use Data::Dump qw(dd pp);
 
 my $self = Perl5::Bisect->new();
 
-my ($brunner, $bad, $usage, $jobs, $make);
-my ($need_cpan_config, $gold, $end, $start);
-my ($bisector, $verbose, $validate);
+#my ($brunner, $bad, $usage, $jobs, $make);
+#my ($brunner, $bad, $usage, $make);
+my ($brunner, $bad, $usage);
+#my ($need_cpan_config, $gold, $end, $start);
+#my ($need_cpan_config, $end, $start);
+my ($end, $start);
+#my ($bisector, $verbose, $validate);
+#my ($bisector, $verbose);
+my ($bisector);
 
 $bad                 = $self->{bad};
 $bisector            = $self->{bisector};
 $brunner             = $self->{brunner};
 $end                 = $self->{end};
-$gold                = $self->{gold};
-$jobs                = $self->{jobs};
-$make                = $self->{make};
-$need_cpan_config    = $self->{need_cpan_config};
+#$gold                = $self->{gold};
+#$jobs                = $self->{jobs};
+#$make                = $self->{make};
+#$need_cpan_config    = $self->{need_cpan_config};
 $start               = $self->{start};
 $usage               = $self->{usage};
-$validate            = $self->{validate};
-$verbose             = $self->{verbose};
+#$validate            = $self->{validate};
+#$verbose             = $self->{verbose};
 
 system $^X, $brunner, '--check-args', '--check-shebang', @{ $self->get_current_argv } and exit 255;
 exit 255 if $bad;
@@ -42,8 +48,8 @@ exit 0 if $usage;
 
 my $start_time = time;
 
-if (!defined $jobs &&
-    !($^O eq 'hpux' && system((defined $make ? $make : 'make')
+if (!defined $self->get('jobs') &&
+    !($^O eq 'hpux' && system((defined $self->get('make') ? $self->get('make') : 'make')
                               . ' --version >/dev/null 2>&1'))) {
     # Try to default to (ab)use all the CPUs:
     my $cpus;
@@ -60,13 +66,13 @@ if (!defined $jobs &&
     elsif (-x '/usr/bin/getconf') {
         $cpus = $1 if `/usr/bin/getconf _NPROCESSORS_ONLN` =~ /^(\d+)$/;
     }
-    $jobs = defined $cpus ? $cpus + 1 : 2;
+    $self->set('jobs', defined $cpus ? $cpus + 1 : 2);
 }
 
-unshift @ARGV, '--jobs', $jobs if defined $jobs;
-unshift @ARGV, '--make', $make if defined $make;
+unshift @ARGV, '--jobs', $self->get('jobs') if defined $self->get('jobs');
+unshift @ARGV, '--make', $self->get('make') if defined $self->get('make');
 
-if ($need_cpan_config) {
+if ($self->get('need_cpan_config')) {
   # Make sure we have a CPAN::MyConfig so if we start at an old
   # revision CPAN doesn't ask for user input to configure itself
 
@@ -105,7 +111,7 @@ unshift @stable, qw(perl-5.005 perl-5.6.0 perl-5.8.0);
     }
 }
 
-unshift @ARGV, '--gold', defined $gold ? $gold : $stable[-1];
+unshift @ARGV, '--gold', defined $self->get('gold') ? $self->get('gold') : $stable[-1];
 
 if (!defined $end) {
     # If we have a branch blead, use that as the end
@@ -142,7 +148,7 @@ foreach ($start, $end) {
     die "Can't stat $bisector: $!" unless defined $ino0;
     my ($dev1, $ino1) = stat $bisector;
     my $inplace = defined $dev1 && $dev0 == $dev1 && $ino0 == $ino1;
-    say "BBB0: \$inplace: ", ($inplace ? "true" : "false") if $verbose;
+    say "BBB0: \$inplace: ", ($inplace ? "true" : "false") if $self->get('verbose');
 
     if ($modified) {
         my $final = $inplace
@@ -180,7 +186,7 @@ foreach ($start, $end) {
         # Once again, '--check-args' is a switch for the runner, not for this
         # program itself.
 
-        say 'RUNNER INVOCATION #2' if $verbose;
+        say 'RUNNER INVOCATION #2' if $self->get('verbose');
 
         # Note: If I call '--check-args' on the command-line, it will appear
         # twice below.
@@ -190,16 +196,15 @@ foreach ($start, $end) {
             and die "Can't run inplace for some reason. :-(";
     }
 }
-say "CCC: bisect-runner.pl: Now: $brunner" if $verbose;
+say "CCC: bisect-runner.pl: Now: $brunner" if $self->get('verbose');
 
-if ($validate) {
+if ($self->get('validate')) {
     require Text::Wrap;
     my $args = {
         start   => $start,
         end     => $end,
-        verbose => $verbose,
+        verbose => $self->get('verbose'),
         brunner => $brunner,
-        #argv    => [@ARGV],
         argv    => $self->get_current_argv,
     };
     my @built = map {validate($_, $args)} 'blead', reverse @stable;
@@ -229,11 +234,11 @@ else {
 
 # Sanity check the first and last revisions:
 say 'DDD: @ARGV before sanity-check of \'end\' revision: ', join(' ' => @{ $self->get_current_argv })
-    if $verbose;
+    if $self->get('verbose');
 system "git checkout -q $end" and die;
 
-say 'RUNNER INVOCATION #4' if $verbose;
-say join(' ' =>  $^X, $brunner, @{ $self->get_current_argv }) if $verbose;
+say 'RUNNER INVOCATION #4' if $self->get('verbose');
+say join(' ' =>  $^X, $brunner, @{ $self->get_current_argv }) if $self->get('verbose');
 my $ret = system $^X, $brunner, @{ $self->get_current_argv };
 
 # This system call to the runner will fail (exit non-zero) if, for example,
@@ -245,7 +250,7 @@ die "Runner returned $ret for end revision, which is a skip"
     if $ret == 125 * 256;
 
 say 'EEE: @ARGV before sanity-check of \'start\' revision: ', join(' ' => @{ $self->get_current_argv })
-    if $verbose;
+    if $self->get('verbose');
 if (defined $start) {
     system "git checkout -q $start" and die;
 
@@ -258,7 +263,7 @@ if (defined $start) {
     # Possible design flaw:  You will already have spent a minute or so
     # running the '--end' revision before you discover your '--start' is bad.
 
-    say 'RUNNER INVOCATION #5' if $verbose;
+    say 'RUNNER INVOCATION #5' if $self->get('verbose');
     my $ret = system $^X, $brunner, @{ $self->get_current_argv };
     die "Runner returned $ret, not 0 for start revision" if $ret;
 }
@@ -275,7 +280,7 @@ else {
             next;
         }
         system "git checkout -q $try" and die;
-        say 'RUNNER INVOCATION #6' if $verbose;
+        say 'RUNNER INVOCATION #6' if $self->get('verbose');
         my $ret = system $^X, $brunner, @{ $self->get_current_argv };
         if (!$ret) {
             $start = $try;
@@ -289,16 +294,16 @@ else {
 
 # Only now are we ready to turn things over to 'git bisect':
 say 'FFF: @ARGV before starting \'git bisect\': ', join(' ' => @{ $self->get_current_argv })
-    if $verbose;
+    if $self->get('verbose');
 
 system "git bisect start" and die;
 system "git bisect good $start" and die;
 system "git bisect bad $end" and die;
 
 # And now get git bisect to do the hard work:
-say 'RUNNER INVOCATION #7' if $verbose;
+say 'RUNNER INVOCATION #7' if $self->get('verbose');
 my $cmd = join ' ' => ('git', 'bisect', 'run', $^X, $brunner, @{ $self->get_current_argv });
-say "GGG: 7th invocation command: <$cmd>" if $verbose;
+say "GGG: 7th invocation command: <$cmd>" if $self->get('verbose');
 system 'git', 'bisect', 'run', $^X, $brunner, @{ $self->get_current_argv } and die;
 
 END {
