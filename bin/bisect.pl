@@ -19,18 +19,12 @@ use Data::Dump qw(dd pp);
 
 my $self = Perl5::Bisect->new();
 
-#my ($brunner, $bad, $usage);
-#my ($brunner, $usage);
 my ($brunner);
 my ($end, $start);
-#my ($bisector);
 
-#$bad                 = $self->{bad};
-#$bisector            = $self->{bisector};
 $brunner             = $self->{brunner};
 $end                 = $self->{end};
 $start               = $self->{start};
-#$usage               = $self->{usage};
 
 system $^X, $brunner, '--check-args', '--check-shebang', @{ $self->get_current_argv } and exit 255;
 exit 255 if $self->get('bad');
