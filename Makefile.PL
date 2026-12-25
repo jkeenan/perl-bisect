@@ -51,6 +51,13 @@ test_long test-long:
 	RUN_LONG_RUNNING_TESTS=1 TEST_JOBS=1 PERL5_BISECT_DEVELOPMENT=1 make test
 test_short test-short:
 	RUN_LONG_RUNNING_TESTS=0 TEST_JOBS=1 PERL5_BISECT_DEVELOPMENT=1 make test
+test_cover test-cover:
+	RUN_LONG_RUNNING_TESTS=0 TEST_JOBS=1 \
+	PERL5_BISECT_DEVELOPMENT=1 \
+	HARNESS_PERL_SWITCHES=-MDevel::Cover \
+	make test
+coverage_summary coverage-summary:
+	cover -coverage='statement,branch,condition,subroutine' -summary
     }
 }
 
