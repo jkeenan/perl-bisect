@@ -177,7 +177,8 @@ foreach ($self->get('start'), $end) {
             and die "Can't run inplace for some reason. :-(";
     }
 }
-say "CCC: bisect-runner.pl: Now: $self->get('brunner')" if $self->get('verbose');
+say "CCC: bisect-runner.pl: Now: ", $self->get('brunner')
+    if ($self->get('verbose'));
 
 if ($self->get('validate')) {
     require Text::Wrap;
