@@ -122,6 +122,7 @@ say 'RRR2: ', (defined $match)  ? "match is defined; it's <$match>" : "match is 
 if (! defined $target) {
 say 'RRR3a: target is not defined';
     match_and_exit(undef, [@ARGV], $match, \%options) if $match;
+say 'RRR3aaa: target will now be reset to test-prep';
     $target = 'test_prep';
 }
 elsif ($target eq 'none') {
