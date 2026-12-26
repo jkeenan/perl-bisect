@@ -1,5 +1,6 @@
 #!/usr/bin/perl -w
 use strict;
+$|++;
 
 =for comment
 
@@ -173,7 +174,8 @@ foreach ($self->get('start'), $self->get('end')) {
             and die "Can't run inplace for some reason. :-(";
     }
 }
-say "CCC: bisect-runner.pl: Now: $self->get('brunner')" if $self->get('verbose');
+say "CCC: bisect-runner.pl: Now: ", $self->get('brunner')
+    if ($self->get('verbose'));
 
 if ($self->get('validate')) {
     require Text::Wrap;
@@ -250,7 +252,8 @@ else {
     # try to find the earliest version for which the test works.
     my @tried;
     foreach my $try (@stable) {
-        if (`git rev-list -n1 $self->get('end') ^$try^` eq "") {
+        my $end = $self->get('end');
+        if (`git rev-list -n1 $end ^$try^` eq "") {
             print "Skipping $try, as it is more recent than end commit "
                 . (substr $self->get('end'), 0, 16) . "\n";
             # As @stable is supposed to be in age order, arguably we should
@@ -275,10 +278,8 @@ say 'FFF: @ARGV before starting \'git bisect\': ', join(' ' => @{ $self->get_cur
     if $self->get('verbose');
 
 system "git bisect start" and die;
-my $t = $self->get('start');
-#system "git bisect good $t" and die;
 system('git', 'bisect', 'good', $self->get('start')) and die;
-system('git', 'bisect', 'bad',  $self->get('end')) and die;
+system('git', 'bisect', 'bad',  $self->get('end'))   and die;
 
 # And now get git bisect to do the hard work:
 say 'RUNNER INVOCATION #7' if $self->get('verbose');
