@@ -130,11 +130,6 @@ sub new {
         }
     }
 
-    # We return to SECONDARY_CHECKOUT_DIR and continue preparations.
-    # We will stay in this directory for the balance of this program.
-
-    chdir $checkout_dir or die "Unable to change to $checkout_dir: $!";
-
     # In the balance of this program there are 7 possible system calls to
     # bisect-runner.pl.  When bisecting a BBC, for example, only #1, #2, #4, #5
     # and #7 are actually invoked -- but, ultimately, we have to be able to
@@ -167,6 +162,7 @@ sub new {
         bad                 => $bad,
         bisector            => $bisector,
         brunner             => $brunner,
+        checkout_dir        => $checkout_dir,
         end                 => $end,
         gold                => $gold,
         jobs                => $jobs,
@@ -179,6 +175,20 @@ sub new {
     );
     my $self = bless \%data, $class;
     return $self;
+}
+
+=pod
+
+    # We return to SECONDARY_CHECKOUT_DIR and continue preparations.
+    # We will stay in this directory for the balance of this program.
+
+=cut
+
+sub move_to_perl_checkout {
+    my $self = shift;
+    my $checkout_dir = $self->get('checkout_dir');
+    chdir $checkout_dir or die "Unable to change to $checkout_dir: $!";
+    return 1;
 }
 
 sub get_original_argv {

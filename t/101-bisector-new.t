@@ -11,11 +11,12 @@ use Data::Dump qw(dd pp);
 
 Methods to be tested:
 
-68:sub new {
-184:sub get_original_argv {
-189:sub get_current_argv {
-194:sub get {
-202:sub set {
+sub new
+sub move_to_perl_checkout
+sub get_original_argv
+sub get_current_argv
+sub get
+sub set
 
 =cut
 
@@ -46,6 +47,21 @@ Methods to be tested:
     like($self->get('bisector'), qr/bisect\.pl$/, 'bisector stored in object');
     like($self->get('brunner'), qr/bisect-runner\.pl$/, 'bisect runner stored in object');
     ok(! defined $self->get('verbose'), 'verbose output not requested');
+}
+
+{
+    note("--verbose");
+
+    local @ARGV = '--verbose';
+    my $class = 'Perl5::Bisect';
+    my $self  = $class->new();
+    isa_ok($self, $class);
+    my $original_argv = $self->get_original_argv;
+    is(ref $original_argv, 'ARRAY', 'get_original_argv returned array ref');
+    ok(scalar @{$original_argv}, 'original_argv has non-zero elements');
+    like($self->get('bisector'), qr/bisect\.pl$/, 'bisector stored in object');
+    like($self->get('brunner'), qr/bisect-runner\.pl$/, 'bisect runner stored in object');
+    ok(defined $self->get('verbose'), 'verbose output requested');
 }
 
 done_testing();

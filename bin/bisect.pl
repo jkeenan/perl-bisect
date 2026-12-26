@@ -20,6 +20,13 @@ use Data::Dump qw(dd pp);
 
 my $self = Perl5::Bisect->new();
 
+# The constructor begins life in its current directory, but verifies and
+# stores the location of the Perl 5 checkout stored in SECONDARY_CHECKOUT_DIR.
+# After it runs, we move to the Perl checkout (SECONDARY_CHECKOUT_DIR) for the
+# balance of this program.
+
+$self->move_to_perl_checkout();
+
 system $^X, $self->get('brunner'), '--check-args', '--check-shebang', @{ $self->get_current_argv } and exit 255;
 exit 255 if $self->get('bad');
 exit 0 if $self->get('usage');
