@@ -278,9 +278,8 @@ say 'FFF: @ARGV before starting \'git bisect\': ', join(' ' => @{ $self->get_cur
     if $self->get('verbose');
 
 system "git bisect start" and die;
-my $t = $self->get('start');
-system "git bisect good $t" and die;
-system('git', 'bisect', 'bad',  $self->get('end')) and die;
+system('git', 'bisect', 'good', $self->get('start')) and die;
+system('git', 'bisect', 'bad',  $self->get('end'))   and die;
 
 # And now get git bisect to do the hard work:
 say 'RUNNER INVOCATION #7' if $self->get('verbose');
