@@ -32,10 +32,10 @@ sub set
 
     my $bisector = File::Spec->catfile('.', 'bin', 'bisect.pl');
     ok(-f $bisector, "bisector located");
-    ok(-e $bisector, "bisector is executable");
+    ok(-x $bisector, "bisector is executable");
     my $brunner  = File::Spec->catfile('.', 'bin', 'bisect-runner.pl');
     ok(-f $brunner, "brunner located");
-    ok(-e $brunner, "brunner is executable");
+    ok(-x $brunner, "brunner is executable");
 }
 
 {

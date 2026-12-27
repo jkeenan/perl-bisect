@@ -24,9 +24,9 @@ END { cleanup_after_bisection($startdir, $checkout_dir); }
 ok(-d 'lib', "Able to locate the 'lib' directory");
 ok(-d 'bin', "Able to locate the 'bin' directory");
 ok(-f $bisector, "Able to locate $bisector");
-ok(-e $bisector, "$bisector is executable");
+ok(-x $bisector, "$bisector is executable");
 ok(-f $brunner, "Able to locate $brunner");
-ok(-e $brunner, "$brunner is executable");
+ok(-x $brunner, "$brunner is executable");
 
 {
     my $commit  = 'v5.42.0';    # Jul 02 2025

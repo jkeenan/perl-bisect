@@ -48,8 +48,8 @@ sub prepare_for_bisection {
     my $brunner  = File::Spec->catfile('bin', 'bisect-runner.pl');
     (-f $bisector) or croak "Unable to locate $bisector";
     (-f $brunner) or croak "Unable to locate $brunner";
-    (-e $bisector) or croak "$bisector is not executable";
-    (-e $brunner) or croak "$brunner is not executable";
+    (-x $bisector) or croak "$bisector is not executable";
+    (-x $brunner) or croak "$brunner is not executable";
 
     my $checkout_dir = chdir_to_repository();
 
