@@ -118,7 +118,7 @@ sub new {
     if ($module || $with_module) {
         unshift @ARGV, '--module', $module if defined $module;
         unshift @ARGV, '--with-module', $with_module if defined $with_module;
-  
+
         if ($cpan_config_dir) {
             my $c = File::Spec->catfile($cpan_config_dir, 'CPAN', 'MyConfig.pm');
             die "--cpan-config-dir: $c does not exist\n" unless -e $c;
@@ -129,11 +129,6 @@ sub new {
           $need_cpan_config = 1;
         }
     }
-
-    # We return to SECONDARY_CHECKOUT_DIR and continue preparations.
-    # We will stay in this directory for the balance of this program.
-
-    chdir $checkout_dir or die "Unable to change to $checkout_dir: $!";
 
     # In the balance of this program there are 7 possible system calls to
     # bisect-runner.pl.  When bisecting a BBC, for example, only #1, #2, #4, #5
@@ -167,6 +162,7 @@ sub new {
         bad                 => $bad,
         bisector            => $bisector,
         brunner             => $brunner,
+        checkout_dir        => $checkout_dir,
         end                 => $end,
         gold                => $gold,
         jobs                => $jobs,
@@ -181,15 +177,127 @@ sub new {
     return $self;
 }
 
+=head2 C<move_to_perl_checkout()>
+
+=over 4
+
+=item * Purpose
+
+Our caller program (I<e.g.,> F<bin/bisect.pl>) typically starts life somewhere
+other than a F<git> checkout of the Perl 5 repository.  Once it has gathered
+enough data to create a Perl5::Bisect object, however, it needs to move to
+that checkout directory.
+
+=item * Arguments
+
+    $self->move_to_perl_checkout();
+
+None.
+
+=item * Return Value
+
+Perl-true value upon success; dies if unable to C<chdir> to the directory
+holding the Perl 5 repository checkout.
+
+=back
+
+=cut
+
+sub move_to_perl_checkout {
+    my $self = shift;
+    my $checkout_dir = $self->get('checkout_dir');
+    chdir $checkout_dir or die "Unable to change to $checkout_dir: $!";
+    return 1;
+}
+
+=head2 C<get_original_argv()>
+
+=over 4
+
+=item * Purpose
+
+Permit user to always be able to look up the switches and arguments originally
+passed to the caller, regardless of how C<@ARGV> or command-line options were
+subsequently modified.
+
+=item * Arguments
+
+    my $original_argv = $self->get_original_argv()>;
+
+None.
+
+=item * Return Value
+
+Array reference.
+
+=item * Comment
+
+Compare with C<get_current_argv()>.
+
+=back
+
+=cut
+
 sub get_original_argv {
     my $self = shift;
     return $self->{original_argv};
 }
 
+=head2 C<get_current_argv()>
+
+=over 4
+
+=item * Purpose
+
+Provide the user with a snapshot of the contents of C<@ARGV> at the current
+time.
+
+=item * Arguments
+
+    my $current_argv = $self->get_current_argv();
+
+None.
+
+=item * Return Value
+
+Array reference.
+
+=item * Comment
+
+Compare with C<get_original_argv()>.
+
+=back
+
+=cut
+
 sub get_current_argv {
     my $self = shift;
     return [ @ARGV ];
 }
+
+=head2 C<get()>
+
+=over 4
+
+=item * Purpose
+
+=item * Arguments
+
+    my $scalar = $self->get('<some_property>');
+
+Single string: name of property expected to be found in the Perl5::Bisect
+object.
+
+=item * Return Value
+
+A scalar which could hold a string, a number, a reference, a compiled regular
+expression, etc.
+
+Returns an undefined value if no such property could be located.
+
+=back
+
+=cut
 
 sub get {
     my $self = shift;
@@ -198,6 +306,29 @@ sub get {
         unless length($attribute);
     return $self->{$attribute} // undef;
 }
+
+=head2 C<set()>
+
+=over 4
+
+=item * Purpose
+
+Set or update a value within the Perl5::Bisect object.
+
+=item * Arguments
+
+   $self->set('<some_property>', '<new_value>');
+
+List of two strings:  the property to be set or updated, and the new value to
+be assigned.
+
+=item * Return Value
+
+Returns the update Perl5::Bisect object.
+
+=back
+
+=cut
 
 sub set {
     my ($self, $attribute, $newvalue) = @_;
