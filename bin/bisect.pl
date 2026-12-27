@@ -31,6 +31,9 @@ system $^X, $self->get('brunner'), '--check-args', '--check-shebang', @{ $self->
 exit 255 if $self->get('bad');
 exit 0 if $self->get('usage');
 
+# How do we account for the possibility that the runner may have modified
+# @ARGV between the time we invoked the runner and the present?
+
 my $start_time = time;
 
 if (!defined $self->get('jobs') &&
