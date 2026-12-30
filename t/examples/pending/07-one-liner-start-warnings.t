@@ -39,6 +39,19 @@ CommitDate: Fri Jun 17 14:45:20 2016
 
     Add missing deprecation message for unescaped '{' in regexes
 
+UPDATE: Dec 30 2026:  While I can get this file to PASS when run once at a
+time, via either:
+```
+$ pbprove t/examples/pending/07-one-liner-start-warnings.t
+```
+or:
+```
+$ RUN_LONG_RUNNING_TESTS=1 PERL5_BISECT_DEVELOPMENT=1 TEST_JOBS=1 \
+    make test TEST_FILES="t/examples/07-one-liner-start-warnings.t"
+```
+... it's still failing under `make test_harness` on an external server.  So
+back into `pending/` it must go.
+
 =cut
 
 SKIP: {
