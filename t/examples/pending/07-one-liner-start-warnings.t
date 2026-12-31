@@ -63,7 +63,7 @@ SKIP: {
         '--start'       => 'a1399808f7d0c25a44b5677fd6cafda57e658955',
         '--end'         => 'e1711683d9d75ff4314d29ad0ca2e4268edcbaca',
         '--verbose',
-        '--one-liner',  => 'system(qq|./perl -we "q{ab} =~ /.{-1,4}/" 2>$ENV{ERR}|); die "See $ENV{ERR} for warnings thrown" if -s $ENV{ERR};',
+        '--one-liner'   => 'system(qq|./perl -we "q{ab} =~ /.{-1,4}/" 2>$ENV{ERR}|); die "See $ENV{ERR} for warnings thrown" if -s $ENV{ERR};',
     );
 
     my $expected = '8e84dec289732f088323c1bdc1e82f10841b362a';
